@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#17251f">
-    <meta name="description" content="საქართველოს ისტორიით შთაგონებული სვლებზე დაფუძნებული სტრატეგიული თამაში.">
-    <title>ქართლი — სტრატეგია</title>
+    <meta name="description" content="ააშენე შუა საუკუნეების საქართველოთი შთაგონებული სამეფო — ქართლიდან ერთიან საქართველომდე.">
+    <title>ქართლი — სამეფოს აღმასვლა</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
     <script src="game.js" defer></script>
@@ -14,67 +14,110 @@
     <main class="game-shell">
       <header class="masthead">
         <div class="brand-mark" aria-hidden="true">ქ</div>
-        <div>
-          <p class="eyebrow">ქართული სტრატეგიული თამაში</p>
-          <h1>ქართლი</h1>
-          <p class="subtitle">აირჩიე სვლა. შეცვალე ისტორია.</p>
+        <div class="brand-copy">
+          <p class="eyebrow">ქართული სამეფოს ქრონიკები</p>
+          <h1>ქართლი <span>— სამეფოს აღმასვლა</span></h1>
         </div>
-        <div class="era-stamp">შუა საუკუნეები <span>საქართველო</span></div>
+        <div class="season-stamp">
+          <span class="season-icon" aria-hidden="true">✦</span>
+          <span><small id="season-name">გაზაფხული</small><strong id="year-label">წელი 1</strong></span>
+        </div>
       </header>
 
-      <section class="battle-card" aria-label="ბრძოლის ველი">
-        <div class="battle-topline">
-          <div class="army army-georgian">
-            <span class="army-insignia" aria-hidden="true">♜</span>
-            <span><strong>ქართული ლაშქარი</strong><small id="georgian-count">3 მებრძოლი</small></span>
-          </div>
-          <div class="turn-indicator">
-            <span class="turn-dot" aria-hidden="true"></span>
-            <span id="turn-label">შენი სვლაა</span>
-          </div>
-          <div class="army army-enemy">
-            <span class="army-insignia" aria-hidden="true">⚑</span>
-            <span><strong>მოწინააღმდეგე</strong><small id="enemy-count">3 მებრძოლი</small></span>
-          </div>
-        </div>
-
-        <div class="field-heading">
-          <span>მტკვრის ველი</span>
-          <span>სვლა <b id="turn-count">1</b></span>
-        </div>
-        <div id="board" class="board" role="grid" aria-label="6-ზე-6 საბრძოლო დაფა"></div>
-        <div class="board-coordinates" aria-hidden="true">
-          <span>ჩრდილოეთი</span><span class="coordinate-line"></span><span>სამხრეთი</span>
-        </div>
-
-        <div class="battle-footer">
-          <p id="battle-message" class="battle-message" role="status" aria-live="polite">
-            აირჩიე ქართული რაზმი, შემდეგ გადააადგილე ან შეუტიე.
-          </p>
-          <button id="end-turn" class="primary-button" type="button">
-            მოწინააღმდეგის სვლა <span aria-hidden="true">→</span>
-          </button>
-        </div>
+      <section class="resource-bar" aria-label="სამეფოს რესურსები">
+        <div class="resource"><span class="resource-icon gold" aria-hidden="true">◈</span><span><small>ხაზინა</small><strong id="gold-value">0</strong></span></div>
+        <div class="resource"><span class="resource-icon grain" aria-hidden="true">✳</span><span><small>ხორბალი</small><strong id="wheat-value">0</strong></span></div>
+        <div class="resource"><span class="resource-icon grapes" aria-hidden="true">●</span><span><small>ყურძენი</small><strong id="grapes-value">0</strong></span></div>
+        <div class="resource"><span class="resource-icon people" aria-hidden="true">♟</span><span><small>მოსახლეობა</small><strong id="people-value">0</strong></span></div>
+        <div class="resource threat-resource"><span class="resource-icon threat" aria-hidden="true">⚑</span><span><small>საფრთხე</small><strong id="threat-value">მშვიდობა</strong></span></div>
       </section>
 
-      <section class="lower-panel" aria-label="თამაშის ცნობარი">
-        <div class="instructions">
-          <p class="eyebrow">როგორ ვითამაშოთ</p>
-          <h2>დაგეგმე ყოველი ნაბიჯი</h2>
-          <p>აირჩიე მებრძოლი და მონიშნულ უჯრაზე გადაიყვანე. მოწინააღმდეგეს მეზობელი უჯრიდან შეუტიე. თითო რაზმი სვლაში ერთხელ მოქმედებს.</p>
-          <button id="restart" class="text-button" type="button">↺ თავიდან დაწყება</button>
-        </div>
-        <div class="unit-guide">
-          <p class="eyebrow">ქართული ლაშქარი</p>
-          <div class="unit-list">
-            <div class="unit-entry"><span class="unit-symbol commander">♛</span><span><strong>მხედართმთავარი</strong><small>ძლიერი დარტყმა · 3 სიცოცხლე</small></span></div>
-            <div class="unit-entry"><span class="unit-symbol infantry">⚔</span><span><strong>მეომარი</strong><small>ახლო ბრძოლა · 2 სიცოცხლე</small></span></div>
-            <div class="unit-entry"><span class="unit-symbol archer">➶</span><span><strong>მშვილდოსანი</strong><small>შეტევა 2 უჯრიდან · 2 სიცოცხლე</small></span></div>
-            <div class="unit-entry"><span class="unit-symbol cavalry">♞</span><span><strong>მხედარი</strong><small>სვლა 2 უჯრამდე · 2 სიცოცხლე</small></span></div>
+      <section class="campaign-grid">
+        <section class="map-panel panel" aria-labelledby="map-title">
+          <div class="panel-heading">
+            <div><p class="eyebrow">სამეფოს მიწები</p><h2 id="map-title">საქართველოს რუკა</h2></div>
+            <span class="map-key"><i></i> შენი სამეფო</span>
           </div>
-        </div>
+          <p class="map-note">სქემატური რუკა · აირჩიე მხარე მისი მდგომარეობის სანახავად</p>
+          <div class="map-wrap">
+            <svg id="campaign-map" class="campaign-map" viewBox="0 0 640 410" role="group" aria-label="საქართველოს მხარეების სქემატური რუკა">
+              <defs>
+                <pattern id="terrain" width="18" height="18" patternUnits="userSpaceOnUse">
+                  <circle cx="2" cy="3" r="1" fill="#75836a" opacity=".19"/>
+                </pattern>
+              </defs>
+              <path class="country-shadow" d="M94 133 127 111 164 118 188 91 228 104 254 82 291 99 322 78 350 96 387 80 413 102 448 91 472 115 510 106 533 132 568 136 551 165 572 190 550 211 558 242 525 254 508 282 477 279 456 306 422 297 399 322 364 310 341 334 305 313 273 328 243 307 211 316 186 294 152 295 142 267 113 257 126 228 103 203 116 171Z"/>
+              <g class="regions">
+                <path class="region-shape locked" data-region="abkhazia" d="M94 133 127 111 164 118 188 91 215 107 204 141 178 151 168 177 134 174 116 171Z"/>
+                <path class="region-shape locked" data-region="samegrelo" d="M116 171 134 174 168 177 178 151 204 141 222 162 214 195 196 218 175 216 160 239 126 228 103 203Z"/>
+                <path class="region-shape locked" data-region="svaneti" d="M188 91 228 104 254 82 291 99 289 128 267 149 238 146 222 162 204 141 215 107Z"/>
+                <path class="region-shape locked" data-region="racha" d="M238 146 267 149 289 128 322 135 335 164 314 186 282 183 260 200 232 188 222 162Z"/>
+                <path class="region-shape locked" data-region="guria" d="M126 228 160 239 175 216 196 218 205 247 185 265 152 267 142 267 113 257Z"/>
+                <path class="region-shape locked" data-region="imereti" d="M196 218 214 195 232 188 260 200 282 183 314 186 318 220 296 241 278 265 246 259 226 277 205 247 185 265 175 246Z"/>
+                <path class="region-shape locked" data-region="ajara" d="M142 267 152 267 185 265 205 247 226 277 211 316 186 294 152 295Z"/>
+                <path class="region-shape locked" data-region="samtskhe" d="M226 277 246 259 278 265 296 241 328 251 341 282 322 306 305 313 273 328 243 307 211 316Z"/>
+                <path class="region-shape owned selected" data-region="kartli" d="M314 186 335 164 366 169 388 151 418 162 423 190 405 213 413 239 389 254 378 282 341 282 328 251 296 241 318 220Z"/>
+                <path class="region-shape locked" data-region="kakheti" d="M366 169 387 144 413 125 448 125 472 145 510 140 533 159 523 184 539 205 518 225 525 254 508 282 477 279 456 306 422 297 399 322 378 282 389 254 413 239 405 213 423 190 418 162 388 151Z"/>
+              </g>
+              <path class="river" d="M167 199 C210 187 225 225 261 211 S316 194 346 211 398 218 435 194 481 191 510 215"/>
+              <text class="map-caption" x="262" y="46">კავკასიონი</text>
+              <text class="map-water" x="490" y="345">შავი ზღვა</text>
+              <g class="compass" aria-hidden="true"><text x="590" y="68">N</text><path d="M590 76v26m-7-8 7 8 7-8"/></g>
+            </svg>
+          </div>
+          <div class="map-legend"><span><i class="legend-dot owned-dot"></i>შენი სამეფო</span><span><i class="legend-dot neighbor-dot"></i>მეზობელი მხარე</span><span><i class="legend-dot locked-dot"></i>ჯერ მიუწვდომელი</span></div>
+          <div class="campaign-progress"><div class="progress-label"><span>საქართველოს გაერთიანება</span><strong id="unification-progress">1 / 10 მხარე</strong></div><div class="progress-track"><span id="progress-fill"></span></div></div>
+        </section>
+
+        <aside class="side-column">
+          <section class="region-card panel" aria-live="polite">
+            <div class="region-card-heading"><div><p class="eyebrow" id="region-status">სამეფოს გული</p><h2 id="region-name">ქართლი</h2></div><span class="region-seal" aria-hidden="true">♜</span></div>
+            <p id="region-description" class="region-description"></p>
+            <div class="region-stats"><span>მოსახლეობა</span><strong id="region-population">0</strong><span>შენობები</span><strong id="building-count">0</strong></div>
+            <div id="region-buildings" class="building-list"></div>
+            <div id="region-action" class="region-action"></div>
+          </section>
+
+          <section class="action-card panel">
+            <div class="panel-heading compact-heading"><div><p class="eyebrow">მხარის განვითარება</p><h2>ააშენე და მოიწიე</h2></div></div>
+            <p class="action-hint" id="action-hint">აირჩიე შენი სამეფოს მხარე, რომ შენობა ააშენო.</p>
+            <div class="build-options">
+              <button class="build-button" data-build="house" type="button"><span class="build-icon house-icon">⌂</span><span><strong>სახლი</strong><small>მოსახლეობა +2</small></span><b>◈ 12</b></button>
+              <button class="build-button" data-build="farm" type="button"><span class="build-icon farm-icon">✳</span><span><strong>ხორბლის ყანა</strong><small>მოსავალი +8/სეზონი</small></span><b>◈ 15</b></button>
+              <button class="build-button" data-build="vineyard" type="button"><span class="build-icon vineyard-icon">●</span><span><strong>ვენახი</strong><small>ყურძენი +5/სეზონი</small></span><b>◈ 18</b></button>
+              <button class="build-button" data-build="mill" type="button"><span class="build-icon mill-icon">⚙</span><span><strong>წისქვილი</strong><small>ხორბლის მოსავალი +50%</small></span><b>◈ 25</b></button>
+            </div>
+            <p class="economy-note">მოსავალი სეზონის დასრულებისას მიიღება. ზამთარში ლაშქარს ხორბალი სჭირდება.</p>
+          </section>
+        </aside>
       </section>
-      <footer>ისტორიული ეპოქით შთაგონებული გამოგონილი ბრძოლა</footer>
+
+      <section class="bottom-grid">
+        <section class="army-card panel">
+          <div class="panel-heading compact-heading"><div><p class="eyebrow">სამეფოს ფარი</p><h2>ლაშქარი</h2></div><span class="army-count"><b id="army-size">0</b> მეომარი</span></div>
+          <p class="army-copy" id="army-copy"></p>
+          <div class="army-control"><span>მეომრების გაწვევა</span><strong>◈ 8 · ✳ 4</strong></div>
+          <button id="recruit-button" class="secondary-button" type="button">+ მოიწვიე 2 მეომარი</button>
+        </section>
+        <section class="chronicle-card panel">
+          <div class="panel-heading compact-heading"><div><p class="eyebrow">სამეფო მატიანე</p><h2>მოვლენები</h2></div><button id="restart" class="text-button" type="button">↺ ახალი კამპანია</button></div>
+          <ol id="event-log" class="event-log" aria-live="polite"></ol>
+        </section>
+      </section>
+      <footer>გამოგონილი კამპანია, შთაგონებული შუა საუკუნეების საქართველოთი. რუკა სქემატურია და ისტორიულ საზღვრებს არ წარმოადგენს.</footer>
     </main>
+
+    <dialog id="raid-dialog" class="raid-dialog">
+      <form method="dialog" class="raid-content">
+        <p class="eyebrow">საგანგებო ამბავი · <span id="raid-region-name">ქართლი</span></p>
+        <h2 id="raid-title">მტრის ლაშქარი გამოჩნდა</h2>
+        <p id="raid-description"></p>
+        <div class="raid-strength"><span>მტრის ძალა</span><strong id="raid-strength">0</strong><span>შენი ლაშქარი</span><strong id="raid-army-strength">0</strong></div>
+        <div class="raid-actions">
+          <button id="defend-button" class="primary-button" type="button">დაიცავი მხარე</button>
+          <button id="pay-ransom-button" class="secondary-button" type="button">მოლაპარაკება · ◈ 20</button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>
