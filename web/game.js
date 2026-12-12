@@ -487,12 +487,15 @@ function collectIncome() {
   state.gold += land.length * 4
     + land.reduce((total, id) => total + regions[id].goldYield, 0)
     + vineyards * 2 + markets * 5 + roads * 2 + state.tradeRoutes.length * 4;
-  state.wood += land.reduce((total, id) => total + regions[id].woodYield, 0);
-  state.stone += land.reduce((total, id) => total + regions[id].stoneYield, 0);
+  state.wood += land.reduce((total, id) => total + (regions[id].woodYield || 0), 0);
+  state.stone += land.reduce((total, id) => total + (regions[id].stoneYield || 0), 0);
   state.unity = Math.min(100, state.unity + 1);
 
   if (state.season === 1 || state.season === 2) {
-    const fertileBonus = ownedRegionIds().reduce((total, id) => total + (regions[id].farmYield || 0), 0);
+    const fertileBonus = ownedRegionIds().reduce(
+      (total, id) => total + (state.regions[id].buildings.includes("farm") ? regions[id].farmYield || 0 : 0),
+      0,
+    );
     let crop = farms * 8 + Math.floor(farms * mills * 4) + (farms ? fertileBonus : 0);
     if (state.yearEvent === "abundant") crop = Math.ceil(crop * 1.5);
     if (state.yearEvent === "drought") crop = Math.floor(crop * 0.5);
