@@ -4,6 +4,14 @@
 
 ## ვებ-ვერსიის ცდა
 
+თამაში GitHub Pages-ზე გამოქვეყნდება მას შემდეგ, რაც PR #1 გაერთიანდება `main`-ში და რეპოზიტორიის `Settings → Pages → Build and deployment → Source` ველში აირჩევთ `GitHub Actions`-ს. შემდეგ `Actions` ჩანართში `Deploy web game to GitHub Pages` workflow ავტომატურად აიწყობა. წარმატებული გაშვების `github-pages` environment-ში გამოჩნდება საჯარო ბმული:
+
+`https://omadzelevan.github.io/IOS-Dev/`
+
+თუ Pages-ის პარამეტრი ჯერ ჩართული არ არის, GitHub-ის რეპოზიტორიის მფლობელმა უნდა დააყენოს. ეს პროცესი ამჟამად იწყება `main`-ზე push-ისას ან ხელით workflow-იდან.
+
+## ლოკალურად გაშვება
+
 რეპოზიტორიის მთავარ საქაღალდეში გაუშვით:
 
 ```sh
