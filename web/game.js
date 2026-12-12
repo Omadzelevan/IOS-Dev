@@ -7,6 +7,7 @@ const buildingTypes = {
   farm: { name: "ხორბლის ყანა", icon: "✳", cost: 15, limit: 4 },
   vineyard: { name: "ვენახი", icon: "●", cost: 18, limit: 3 },
   mill: { name: "წისქვილი", icon: "⚙", cost: 25, limit: 1 },
+  fort: { name: "გალავანი", icon: "▦", cost: 30, limit: 1 },
 };
 
 const regions = {
@@ -77,7 +78,28 @@ function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved && saved.regions?.kartli && Array.isArray(saved.log)) {
-      return { ...initialState(), ...saved, raid: null };
+      const fresh = initialState();
+      const restored = { ...fresh, ...saved };
+      restored.regions = Object.fromEntries(Object.keys(regions).map((id) => {
+        const region = saved.regions[id];
+        if (!region || !Array.isArray(region.buildings)) return [id, fresh.regions[id]];
+        return [id, {
+          owned: Boolean(region.owned),
+          population: Number.isFinite(region.population) ? Math.max(0, region.population) : fresh.regions[id].population,
+          buildings: region.buildings.filter((building) => buildingTypes[building]),
+        }];
+      }));
+      for (const resource of ["gold", "wheat", "grapes", "army"]) {
+        restored[resource] = Number.isFinite(saved[resource]) ? Math.max(0, saved[resource]) : fresh[resource];
+      }
+      restored.season = Number.isInteger(saved.season) ? ((saved.season % seasons.length) + seasons.length) % seasons.length : 0;
+      restored.year = Number.isInteger(saved.year) && saved.year > 0 ? saved.year : 1;
+      restored.turns = Number.isInteger(saved.turns) && saved.turns >= 0 ? saved.turns : 0;
+      restored.selected = regions[saved.selected] ? saved.selected : "kartli";
+      restored.log = saved.log.filter((entry) => typeof entry === "string" || (entry && typeof entry.text === "string")).slice(0, 12);
+      restored.raid = saved.raid && regions[saved.raid.targetId] && Number.isFinite(saved.raid.enemyStrength)
+        ? saved.raid : null;
+      return restored;
     }
   } catch {
     // Ignore unavailable storage or invalid saved data and start a fresh campaign.
@@ -155,6 +177,14 @@ function render() {
   $("#army-copy").textContent = `ლაშქარი ${state.army} მეომრისგან შედგება. რთული რელიეფი და გამაგრებული მხარე თავდაცვას აძლიერებს.`;
   $("#unification-progress").textContent = `${claimed.length} / ${Object.keys(regions).length} მხარე`;
   $("#progress-fill").style.width = `${claimed.length / Object.keys(regions).length * 100}%`;
+  $("#chapter-title").textContent = claimed.length === Object.keys(regions).length
+    ? "ფინალი · ერთიანი სამეფო"
+    : `თავი ${["I", "II", "III", "IV"][Math.min(claimed.length - 1, 3)]} · ${claimed.length === 1 ? "ქართლის დარბაზი" : "სამეფოს საზღვრები"}`;
+  $("#story-text").textContent = claimed.length === Object.keys(regions).length
+    ? "ქართლიდან დაწყებული კამპანია ყველა მხარის გაერთიანებით დასრულდა. სამეფო ახლა შენს მიერ აშენებულ გზებს, სოფლებსა და საერთო თავდაცვას ეყრდნობა."
+    : claimed.length === 1
+      ? "მტკვრის ხეობაში ახალი მმართველი სამეფოს აღდგენას იწყებს. გააძლიერე ქართლი, მოიმარაგე ლაშქრისთვის ხორბალი და დაიცავი ხალხი შემოსევებისგან."
+      : `${claimed.length} მხარე უკვე გაერთიანდა. გაამაგრე საზღვრები, გაანაწილე მოსავალი და მოამზადე შემდეგი ლაშქრობა.`;
 
   for (const shape of map.querySelectorAll("[data-region]")) {
     const id = shape.dataset.region;
@@ -224,6 +254,7 @@ function renderRegionAction(region) {
   button.type = "button";
   button.disabled = state.gold < 25 || state.wheat < 8 || state.army < 3 || Boolean(state.raid);
   button.textContent = "მოამზადე ლაშქრობა · ◈ 25 · ✳ 8";
+  button.textContent = "გაილაშქრე და შემოიერთე · ◈ 25 · ✳ 8";
   button.addEventListener("click", () => claimRegion(region.id));
   action.append(button);
 }
@@ -292,6 +323,9 @@ function claimRegion(id) {
   state.regions[id].owned = true;
   state.selected = id;
   addEvent(`${regions[id].name} სამეფოს შეუერთდა. მისი გზები და რესურსები ახლა შენს ხელშია.`);
+  if (ownedRegionIds().length === Object.keys(regions).length) {
+    addEvent("საქართველოს ყველა მხარე გაერთიანდა — კამპანიის მთავარი მიზანი შესრულდა!");
+  }
   render();
   save();
 }
@@ -373,7 +407,7 @@ function openRaid() {
 function defendRaid() {
   if (!state.raid) return;
   const { targetId, enemyStrength } = state.raid;
-  const defense = state.army + regions[targetId].defense + buildingTotal("mill");
+  const defense = state.army + regions[targetId].defense + state.regions[targetId].buildings.filter((building) => building === "fort").length * 4;
   if (defense >= enemyStrength) {
     state.gold += 12;
     state.wheat += 5;
@@ -403,6 +437,16 @@ function closeRaid() {
   state.raid = null;
   raidDialog.close();
   render();
+  if (state.raid) {
+    const { targetId, enemyStrength } = state.raid;
+    $("#raid-region-name").textContent = regions[targetId].name;
+    $("#raid-strength").textContent = enemyStrength;
+    $("#raid-army-strength").textContent = state.army + regions[targetId].defense
+      + state.regions[targetId].buildings.filter((building) => building === "fort").length * 4;
+    $("#raid-description").textContent = `მტრის რაზმი ${regions[targetId].name}-ს მოადგა. შეგიძლია ლაშქრით დახვდე ან ხაზინიდან გამოსასყიდი გადაიხადო. ${regions[targetId].defense > 1 ? "მთიანი რელიეფი შენს დაცვას აძლიერებს." : ""}`;
+    $("#pay-ransom-button").disabled = state.gold < 20;
+    raidDialog.showModal();
+  }
   save();
 }
 
