@@ -65,7 +65,8 @@ h1 span { color: #657365; font-size: 15px; font-weight: 500; }
 .settlement-frame { overflow: hidden; margin: 10px 0 16px; border: 5px solid #293d30; border-radius: 14px; background: #527449; box-shadow: 0 12px 26px #26392b2e, inset 0 0 0 2px #c9ab6a; }
 .settlement-map { display: block; width: 100%; height: auto; background: #6d8d52; }
 .settlement-map text { font-family: "Noto Serif Georgian", Georgia, serif; }
-.settlement-map [hidden] { display: none; }
+.settlement-map [data-settlement-building] { display: none; }
+.settlement-map [data-settlement-building].built { display: inline; }
 .settlement-map.under-threat { animation: threat-glow 1.5s ease-in-out infinite alternate; }
 @keyframes threat-glow { from { box-shadow: inset 0 0 0 0 #9c4635; } to { box-shadow: inset 0 0 0 8px #9c463566; } }
 .settlement-markers text { fill: #fff7e2; font-size: 13px; font-weight: 700; }

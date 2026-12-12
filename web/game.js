@@ -229,7 +229,7 @@ function renderSettlement(region) {
   for (const slot of document.querySelectorAll("[data-settlement-building]")) {
     const type = slot.dataset.settlementBuilding;
     const index = Number(slot.dataset.slot);
-    slot.hidden = index >= (buildingCounts[type] || 0);
+    slot.classList.toggle("built", index < (buildingCounts[type] || 0));
     if (type === "farm" || type === "vineyard") continue;
     slot.setAttribute("aria-label", buildingTypes[type].name);
   }
