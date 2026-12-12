@@ -8,48 +8,53 @@ const buildingTypes = {
   vineyard: { name: "ვენახი", icon: "●", cost: 18, limit: 3 },
   mill: { name: "წისქვილი", icon: "⚙", cost: 25, limit: 1 },
   fort: { name: "გალავანი", icon: "▦", cost: 30, limit: 1 },
+  granary: { name: "ბეღელი", icon: "▤", cost: 18, wood: 3, limit: 1 },
+  watchtower: { name: "საგუშაგო კოშკი", icon: "♜", cost: 22, wood: 4, limit: 1 },
+  smithy: { name: "სამჭედლო", icon: "⚒", cost: 24, stone: 3, limit: 1 },
+  road: { name: "გზა", icon: "⌁", cost: 12, stone: 2, limit: 3 },
+  market: { name: "ბაზარი", icon: "⚖", cost: 20, wood: 2, limit: 1 },
 };
 
 const regions = {
   kartli: {
     name: "ქართლი", description: "სამეფოს გული — მტკვრის ხეობა, გზების შესაყარი და პირველი სამეფო კარი.",
-    neighbors: ["kakheti", "imereti", "samtskhe", "racha"], defense: 1, population: 12,
+    trait: "მტკვრის გზაჯვარედინი: ყოველ სეზონზე ხაზინა +2.", neighbors: ["kakheti", "imereti", "samtskhe", "racha"], defense: 1, population: 12, goldYield: 2,
   },
   kakheti: {
     name: "კახეთი", description: "ნაყოფიერი ველები და ვენახები. აქაური ღვინო ვაჭრობასა და სამეფო ხაზინას გააძლიერებს.",
-    neighbors: ["kartli", "racha"], defense: 1, population: 7,
+    trait: "ნაყოფიერი ველები: ყანები აქ 2 დამატებით ხორბალს იძლევა.", neighbors: ["kartli", "racha"], defense: 1, population: 7, farmYield: 2,
   },
   imereti: {
     name: "იმერეთი", description: "დასავლეთის ნოყიერი მიწები და ტყეები — კარგი ადგილი მეურნეობისა და გზების გასავითარებლად.",
-    neighbors: ["kartli", "racha", "guria", "samtskhe", "svaneti", "samegrelo"], defense: 1, population: 8,
+    trait: "ტყიანი მხარე: ყოველ სეზონზე ხე +2.", neighbors: ["kartli", "racha", "guria", "samtskhe", "svaneti", "samegrelo"], defense: 1, population: 8, woodYield: 2,
   },
   samtskhe: {
     name: "სამცხე-ჯავახეთი", description: "სამხრეთის მთიანი მისადგომები. რთული რელიეფი მცველებს თავდაცვით უპირატესობას აძლევს.",
-    neighbors: ["kartli", "imereti", "ajara"], defense: 3, population: 6,
+    trait: "მთის ქვის საბადო: ყოველ სეზონზე ქვა +2; თავდაცვა +2.", neighbors: ["kartli", "imereti", "ajara"], defense: 5, population: 6, stoneYield: 2,
   },
   racha: {
     name: "რაჭა-ლეჩხუმი", description: "მთის ვიწრო გზები და ხეობები — მცირე ლაშქარსაც შეუძლია გზის დაცვა.",
-    neighbors: ["kartli", "kakheti", "imereti", "svaneti"], defense: 3, population: 4,
+    trait: "ვიწრო გადასასვლელები: თავდაცვა +2.", neighbors: ["kartli", "kakheti", "imereti", "svaneti"], defense: 5, population: 4,
   },
   guria: {
     name: "გურია", description: "დასავლეთის მწვანე მხარე, სადაც ბაღები და სანაპიროსკენ მიმავალი გზები ვითარდება.",
-    neighbors: ["imereti", "ajara", "samegrelo"], defense: 1, population: 4,
+    trait: "ტყისა და ბაღების მხარე: ყოველ სეზონზე ხე +1.", neighbors: ["imereti", "ajara", "samegrelo"], defense: 1, population: 4, woodYield: 1,
   },
   samegrelo: {
     name: "სამეგრელო", description: "ნაყოფიერი დაბლობები და დასავლეთის სავაჭრო გზები.",
-    neighbors: ["imereti", "guria", "svaneti", "abkhazia"], defense: 1, population: 6,
+    trait: "სავაჭრო გზები: ყოველ სეზონზე ხაზინა +2.", neighbors: ["imereti", "guria", "svaneti", "abkhazia"], defense: 1, population: 6, goldYield: 2,
   },
   svaneti: {
     name: "სვანეთი", description: "მაღალმთიანი ციხე-სოფლები — ბუნებრივი სიმაგრე და უსაფრთხო თავშესაფარი.",
-    neighbors: ["racha", "imereti", "samegrelo"], defense: 4, population: 3,
+    trait: "მაღალმთიანი საბადო: ყოველ სეზონზე ქვა +2; თავდაცვა +3.", neighbors: ["racha", "imereti", "samegrelo"], defense: 7, population: 3, stoneYield: 2,
   },
   ajara: {
     name: "აჭარა", description: "სამხრეთ-დასავლეთის მთიანი ბილიკები და ზღვისკენ მიმავალი გასასვლელები.",
-    neighbors: ["samtskhe", "guria"], defense: 2, population: 4,
+    trait: "სანაპიროს გასასვლელი: ყოველ სეზონზე ხაზინა +3.", neighbors: ["samtskhe", "guria"], defense: 2, population: 4, goldYield: 3,
   },
   abkhazia: {
     name: "აფხაზეთი", description: "დასავლეთის ზღვისპირა მხარე, რომლის ნავსადგურები ვაჭრობის ახალ გზებს ხსნის.",
-    neighbors: ["samegrelo"], defense: 2, population: 5,
+    trait: "სანავსადგურო ვაჭრობა: ყოველ სეზონზე ხაზინა +4.", neighbors: ["samegrelo"], defense: 2, population: 5, goldYield: 4,
   },
 };
 
@@ -57,12 +62,19 @@ const initialState = () => ({
   gold: 70,
   wheat: 24,
   grapes: 4,
+  wood: 12,
+  stone: 10,
+  unity: 55,
   army: 6,
   season: 0,
   year: 1,
+  yearEvent: "normal",
   turns: 0,
   selected: "kartli",
   log: ["ქართლის დარბაზმა ახალი სამეფოს აღმშენებლობა დაიწყო."],
+  relations: Object.fromEntries(Object.keys(regions).map((id) => [id, id === "kartli" ? 100 : 25])),
+  allies: [],
+  tradeRoutes: [],
   regions: Object.fromEntries(Object.keys(regions).map((id) => [
     id,
     {
@@ -89,11 +101,19 @@ function loadState() {
           buildings: region.buildings.filter((building) => buildingTypes[building]),
         }];
       }));
-      for (const resource of ["gold", "wheat", "grapes", "army"]) {
+      for (const resource of ["gold", "wheat", "grapes", "wood", "stone", "army"]) {
         restored[resource] = Number.isFinite(saved[resource]) ? Math.max(0, saved[resource]) : fresh[resource];
       }
+      restored.unity = Number.isFinite(saved.unity) ? Math.min(100, Math.max(0, saved.unity)) : fresh.unity;
+      restored.relations = Object.fromEntries(Object.keys(regions).map((id) => [
+        id,
+        Number.isFinite(saved.relations?.[id]) ? Math.min(100, Math.max(0, saved.relations[id])) : fresh.relations[id],
+      ]));
+      restored.allies = Array.isArray(saved.allies) ? [...new Set(saved.allies.filter((id) => regions[id] && id !== "kartli"))] : [];
+      restored.tradeRoutes = Array.isArray(saved.tradeRoutes) ? [...new Set(saved.tradeRoutes.filter((id) => regions[id] && id !== "kartli"))] : [];
       restored.season = Number.isInteger(saved.season) ? ((saved.season % seasons.length) + seasons.length) % seasons.length : 0;
       restored.year = Number.isInteger(saved.year) && saved.year > 0 ? saved.year : 1;
+      restored.yearEvent = ["normal", "abundant", "drought", "fair"].includes(saved.yearEvent) ? saved.yearEvent : "normal";
       restored.turns = Number.isInteger(saved.turns) && saved.turns >= 0 ? saved.turns : 0;
       restored.selected = regions[saved.selected] ? saved.selected : "kartli";
       restored.log = saved.log.filter((entry) => typeof entry === "string" || (entry && typeof entry.text === "string")).slice(0, 12);
@@ -137,7 +157,12 @@ function ownedBuildingCount(id) {
 }
 
 function regionDefense(id) {
-  return regions[id].defense + state.regions[id].buildings.filter((building) => building === "fort").length * 4;
+  const buildings = state.regions[id].buildings;
+  const alliedSupport = regions[id].neighbors.filter((neighbor) => state.allies.includes(neighbor)).length * 2;
+  return regions[id].defense
+    + buildings.filter((building) => building === "fort").length * 4
+    + buildings.filter((building) => building === "watchtower").length * 3
+    + alliedSupport;
 }
 
 function buildingTotal(type) {
@@ -174,9 +199,12 @@ function render() {
   $("#gold-value").textContent = state.gold;
   $("#wheat-value").textContent = state.wheat;
   $("#grapes-value").textContent = state.grapes;
+  $("#wood-value").textContent = state.wood;
+  $("#stone-value").textContent = state.stone;
   $("#people-value").textContent = totalPopulation();
-  $("#threat-value").textContent = state.raid ? "შემოსევა!" : "მშვიდობა";
-  $("#threat-value").classList.toggle("danger-text", Boolean(state.raid));
+  $("#unity-value").textContent = state.unity;
+  $("#threat-value").textContent = state.raid ? "შემოსევა!" : state.turns % 4 === 3 ? "საფრთხის კვალი" : "მშვიდობა";
+  $("#threat-value").classList.toggle("danger-text", Boolean(state.raid) || state.turns % 4 === 3);
   $("#army-size").textContent = state.army;
   $("#army-copy").textContent = `ლაშქარი ${state.army} მეომრისგან შედგება. რთული რელიეფი და გამაგრებული მხარე თავდაცვას აძლიერებს.`;
   $("#unification-progress").textContent = `${claimed.length} / ${Object.keys(regions).length} მხარე`;
@@ -196,6 +224,7 @@ function render() {
     shape.classList.toggle("neighbor", canClaim(id));
     shape.classList.toggle("locked", !state.regions[id].owned && !canClaim(id));
     shape.classList.toggle("selected", id === state.selected);
+    shape.classList.toggle("threatened", Boolean(state.raid && state.raid.targetId === id));
     shape.setAttribute("role", "button");
     shape.setAttribute("tabindex", "0");
     shape.setAttribute("aria-label", `${regions[id].name}${state.regions[id].owned ? ", სამეფოს მხარე" : canClaim(id) ? ", მეზობელი მხარე, შესაძლებელია მიერთება" : ", ჯერ მიუწვდომელი"}`);
@@ -205,6 +234,7 @@ function render() {
   if (selected) {
     $("#region-name").textContent = selected.name;
     $("#region-description").textContent = selected.description;
+    $("#region-trait").textContent = selected.trait;
     $("#region-population").textContent = selected.status.population;
     $("#building-count").textContent = ownedBuildingCount(selected.id);
     $("#region-status").textContent = selected.status.owned ? (selected.id === "kartli" ? "სამეფოს გული" : "სამეფოს მხარე") : canClaim(selected.id) ? "საზღვრის მიღმა" : "ჯერ მიუწვდომელი";
@@ -241,7 +271,10 @@ function renderRegionAction(region) {
   if (region.status.owned) {
     const note = document.createElement("span");
     note.className = "region-action-note";
-    note.textContent = "მხარე შენს სამეფოს ეკუთვნის.";
+    const details = [];
+    if (state.allies.includes(region.id)) details.push("მოკავშირე");
+    if (state.tradeRoutes.includes(region.id)) details.push("სავაჭრო გზა");
+    note.textContent = `მხარე შენს სამეფოს ეკუთვნის.${details.length ? ` აქტიური კავშირი: ${details.join(" · ")}.` : ""}`;
     action.append(note);
     return;
   }
@@ -253,13 +286,55 @@ function renderRegionAction(region) {
     return;
   }
 
-  const button = document.createElement("button");
-  button.className = "capture-button";
-  button.type = "button";
-  button.disabled = state.gold < 25 || state.wheat < 8 || state.army < 3 || Boolean(state.raid);
-  button.textContent = "გაილაშქრე და შემოიერთე · ◈ 25 · ✳ 8";
-  button.addEventListener("click", () => claimRegion(region.id));
-  action.append(button);
+  const military = document.createElement("button");
+  military.className = "capture-button";
+  military.type = "button";
+  military.disabled = state.gold < 25 || state.wheat < 8 || state.army < 3 || Boolean(state.raid);
+  military.textContent = "ლაშქრობით შემოიერთე · ◈ 25 · ✳ 8 · 3 მეომარი";
+  military.title = state.gold < 25 ? "ხაზინა არ კმარა."
+    : state.wheat < 8 ? "ხორბალი არ კმარა."
+      : state.army < 3 ? "საჭიროა მინიმუმ 3 მეომარი." : "";
+  military.addEventListener("click", () => claimRegion(region.id));
+  action.append(military);
+
+  const relation = state.relations[region.id];
+  const trade = document.createElement("button");
+  trade.className = "diplomacy-button";
+  trade.type = "button";
+  trade.disabled = state.tradeRoutes.includes(region.id) || state.gold < 8 || state.grapes < 2 || Boolean(state.raid);
+  trade.textContent = state.tradeRoutes.includes(region.id) ? "სავაჭრო გზა მოქმედებს · +◈ 4/სეზონი" : "სავაჭრო გზა · ◈ 8 · ● 2";
+  trade.title = state.tradeRoutes.includes(region.id) ? "სავაჭრო გზა უკვე მოქმედებს."
+    : state.gold < 8 ? "ხაზინა არ კმარა." : state.grapes < 2 ? "ყურძენი არ კმარა." : "";
+  trade.addEventListener("click", () => establishTrade(region.id));
+  action.append(trade);
+
+  const alliance = document.createElement("button");
+  alliance.className = "diplomacy-button";
+  alliance.type = "button";
+  alliance.disabled = state.allies.includes(region.id) || state.gold < 12 || state.grapes < 2 || Boolean(state.raid);
+  alliance.textContent = state.allies.includes(region.id) ? "მოკავშირე გვეხმარება · თავდაცვა +2" : "კავშირი დაამყარე · ◈ 12 · ● 2";
+  alliance.title = state.allies.includes(region.id) ? "მოკავშირეობა უკვე ძალაშია."
+    : state.gold < 12 ? "ხაზინა არ კმარა." : state.grapes < 2 ? "ყურძენი არ კმარა." : "";
+  alliance.addEventListener("click", () => formAlliance(region.id));
+  action.append(alliance);
+
+  if (relation >= 35) {
+    const treaty = document.createElement("button");
+    treaty.className = "diplomacy-button treaty-button";
+    treaty.type = "button";
+    treaty.disabled = state.gold < 20 || state.grapes < 3 || state.unity < 40 || Boolean(state.raid);
+    treaty.textContent = "შეთანხმებით შემოიერთე · ◈ 20 · ● 3";
+    treaty.title = state.gold < 20 ? "ხაზინა არ კმარა."
+      : state.grapes < 3 ? "ყურძენი არ კმარა."
+        : state.unity < 40 ? "ხალხის ნდობა უნდა იყოს მინიმუმ 40." : "";
+    treaty.addEventListener("click", () => negotiateRegion(region.id));
+    action.append(treaty);
+  } else {
+    const note = document.createElement("span");
+    note.className = "region-action-note";
+    note.textContent = `შეთანხმებისთვის საჭიროა ურთიერთობა 35. ახლანდელი: ${relation} — ვაჭრობა ან კავშირი გააუმჯობესებს მას.`;
+    action.append(note);
+  }
 }
 
 function renderBuildingButtons(region) {
@@ -272,10 +347,17 @@ function renderBuildingButtons(region) {
     const definition = buildingTypes[type];
     const count = owned ? region.status.buildings.filter((building) => building === type).length : 0;
     const hasFarm = owned && region.status.buildings.includes("farm");
-    button.disabled = !owned || Boolean(state.raid) || state.gold < definition.cost
+    const hasMaterials = state.wood >= (definition.wood || 0) && state.stone >= (definition.stone || 0);
+    button.disabled = !owned || Boolean(state.raid) || state.gold < definition.cost || !hasMaterials
       || count >= definition.limit || (type === "mill" && !hasFarm);
     if (type === "mill" && !hasFarm) {
       button.title = "წისქვილის ასაშენებლად ჯერ ხორბლის ყანა ააშენე.";
+    } else if (state.gold < definition.cost) {
+      button.title = "ხაზინა არ კმარა.";
+    } else if (!hasMaterials) {
+      button.title = "ხე ან ქვა არ კმარა.";
+    } else if (count >= definition.limit) {
+      button.title = "ამ მხარეში შენობის ლიმიტი მიღწეულია.";
     } else {
       button.title = "";
     }
@@ -304,7 +386,8 @@ function selectRegion(id) {
 function build(type) {
   const region = selectedRegion();
   const definition = buildingTypes[type];
-  if (!region?.status.owned || !definition || state.gold < definition.cost || state.raid) return;
+  if (!region?.status.owned || !definition || state.gold < definition.cost
+    || state.wood < (definition.wood || 0) || state.stone < (definition.stone || 0) || state.raid) return;
   if (region.status.buildings.filter((building) => building === type).length >= definition.limit) return;
   if (type === "mill" && !region.status.buildings.includes("farm")) {
     $("#action-hint").textContent = "წისქვილის ასაშენებლად ჯერ ხორბლის ყანა ააშენე.";
@@ -312,6 +395,8 @@ function build(type) {
   }
 
   state.gold -= definition.cost;
+  state.wood -= definition.wood || 0;
+  state.stone -= definition.stone || 0;
   region.status.buildings.push(type);
   if (type === "house") region.status.population += 2;
   addEvent(`${region.name}-ში ${definition.name} აშენდა.`);
@@ -323,9 +408,48 @@ function claimRegion(id) {
   if (!canClaim(id) || state.gold < 25 || state.wheat < 8 || state.army < 3 || state.raid) return;
   state.gold -= 25;
   state.wheat -= 8;
+  state.unity = Math.max(0, state.unity - 3);
   state.regions[id].owned = true;
   state.selected = id;
-  addEvent(`${regions[id].name} სამეფოს შეუერთდა. მისი გზები და რესურსები ახლა შენს ხელშია.`);
+  addEvent(`${regions[id].name} ლაშქრობის შემდეგ სამეფოს შეუერთდა. ერთიანობა 3-ით შემცირდა.`);
+  if (ownedRegionIds().length === Object.keys(regions).length) {
+    addEvent("საქართველოს ყველა მხარე გაერთიანდა — კამპანიის მთავარი მიზანი შესრულდა!");
+  }
+  render();
+  save();
+}
+
+function establishTrade(id) {
+  if (!canClaim(id) || state.tradeRoutes.includes(id) || state.gold < 8 || state.grapes < 2 || state.raid) return;
+  state.gold -= 8;
+  state.grapes -= 2;
+  state.tradeRoutes.push(id);
+  state.relations[id] = Math.min(100, state.relations[id] + 15);
+  addEvent(`${regions[id].name}-თან სავაჭრო გზა გაიხსნა. ყოველ სეზონზე ხაზინა 4-ით ივსება.`);
+  render();
+  save();
+}
+
+function formAlliance(id) {
+  if (!canClaim(id) || state.allies.includes(id) || state.gold < 12 || state.grapes < 2 || state.raid) return;
+  state.gold -= 12;
+  state.grapes -= 2;
+  state.allies.push(id);
+  state.relations[id] = Math.min(100, state.relations[id] + 20);
+  state.unity = Math.min(100, state.unity + 3);
+  addEvent(`${regions[id].name}-თან თავდაცვითი კავშირი შეიქმნა. მოკავშირე საზღვრის დაცვაში +2 ძალით გეხმარება.`);
+  render();
+  save();
+}
+
+function negotiateRegion(id) {
+  if (!canClaim(id) || state.relations[id] < 35 || state.gold < 20 || state.grapes < 3 || state.unity < 40 || state.raid) return;
+  state.gold -= 20;
+  state.grapes -= 3;
+  state.unity = Math.min(100, state.unity + 5);
+  state.regions[id].owned = true;
+  state.selected = id;
+  addEvent(`${regions[id].name} შეთანხმებით შეუერთდა სამეფოს. მოსახლეობამ მშვიდობიანი გაერთიანება მიიღო.`);
   if (ownedRegionIds().length === Object.keys(regions).length) {
     addEvent("საქართველოს ყველა მხარე გაერთიანდა — კამპანიის მთავარი მიზანი შესრულდა!");
   }
@@ -348,30 +472,58 @@ function collectIncome() {
   const farms = buildingTotal("farm");
   const mills = buildingTotal("mill");
   const vineyards = buildingTotal("vineyard");
+  const markets = buildingTotal("market");
+  const roads = buildingTotal("road");
+  const granaries = buildingTotal("granary");
+  const wheatCapacity = 40 + granaries * 30;
+  state.gold += land.length * 4
+    + land.reduce((total, id) => total + regions[id].goldYield, 0)
+    + vineyards * 2 + markets * 5 + roads * 2 + state.tradeRoutes.length * 4;
+  state.wood += land.reduce((total, id) => total + regions[id].woodYield, 0);
+  state.stone += land.reduce((total, id) => total + regions[id].stoneYield, 0);
+  state.unity = Math.min(100, state.unity + 1);
 
-  state.gold += land.length * 4 + vineyards * 2;
   if (state.season === 1 || state.season === 2) {
-    const crop = farms * 8 + Math.floor(farms * mills * 4);
+    const fertileBonus = ownedRegionIds().reduce((total, id) => total + (regions[id].farmYield || 0), 0);
+    let crop = farms * 8 + Math.floor(farms * mills * 4) + (farms ? fertileBonus : 0);
+    if (state.yearEvent === "abundant") crop = Math.ceil(crop * 1.5);
+    if (state.yearEvent === "drought") crop = Math.floor(crop * 0.5);
     const fruit = vineyards * 5;
-    state.wheat += crop;
+    state.wheat = Math.min(wheatCapacity, state.wheat + crop);
     state.grapes += fruit;
     if (fruit) state.gold += fruit * 2;
     if (crop || fruit) {
       addEvent(`მოსავალი: ✳ ${crop} ხორბალი${fruit ? ` · ● ${fruit} ყურძენი` : ""}.`);
     }
+    if (state.yearEvent === "drought" && state.season === 1) {
+      state.unity = Math.max(0, state.unity - 4);
+      addEvent("გვალვამ მოსავალი შეამცირა და ხალხის ნდობა შეარყია.");
+    }
+    if (state.yearEvent === "fair" && state.season === 1) {
+      state.gold += state.tradeRoutes.length * 5 + vineyards * 3;
+      addEvent("სავაჭრო დღესასწაულმა ვაჭრობა გააცოცხლა.");
+    }
   }
 
   if (state.season === 3) {
-    const upkeep = state.army * 2;
+    const upkeep = state.army * 2 + Math.ceil(totalPopulation() / 8);
     if (state.wheat >= upkeep) {
       state.wheat -= upkeep;
       addEvent(`ზამთრის მარაგმა ლაშქარი გამოკვება (✳ ${upkeep}).`);
     } else {
       const missing = upkeep - state.wheat;
-      const lost = Math.min(state.army, Math.ceil(missing / 2));
+      const lost = Math.min(state.army, Math.ceil(Math.min(missing, state.army * 2) / 2));
       state.wheat = 0;
       state.army -= lost;
-      addEvent(`ხორბალი არ ეყო: ${lost} მეომარი დაიშალა. მომდევნო ზამთრამდე მეტი ყანა მოაშენე.`);
+      const remainingShortage = Math.max(0, missing - lost * 2);
+      if (remainingShortage > 0) {
+        const poorestRegion = ownedRegionIds().sort((a, b) => state.regions[b].population - state.regions[a].population)[0];
+        if (poorestRegion) state.regions[poorestRegion].population = Math.max(0, state.regions[poorestRegion].population - 1);
+        state.unity = Math.max(0, state.unity - 8);
+        addEvent(`ხორბალი არ ეყო: ${lost} მეომარი დაიშალა, მოსახლეობამ ზარალი ნახა და ერთიანობა 8-ით დაეცა.`);
+      } else {
+        addEvent(`ხორბალი არ ეყო: ${lost} მეომარი დაიშალა. მომდევნო ზამთრამდე მეტი ყანა მოაშენე.`);
+      }
     }
   }
 }
