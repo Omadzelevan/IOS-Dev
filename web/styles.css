@@ -201,3 +201,137 @@ footer { margin: 13px auto 0; color: #85877e; font-size: 8px; text-align: center
   .event-log { max-height: 90px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+body { height: 100dvh; overflow: hidden; background: #17251f; }
+.game-shell { position: relative; width: 100%; max-width: none; height: 100dvh; min-height: 420px; overflow: hidden; padding: 0; isolation: isolate; }
+.masthead { position: absolute; z-index: 20; top: 14px; left: 14px; width: min(480px, calc(100vw - 28px)); margin: 0; padding: 8px 11px; border: 1px solid #e8dfc544; border-radius: 12px; background: #17251fdc; box-shadow: 0 8px 22px #12201844; backdrop-filter: blur(12px); }
+.brand-mark { width: 36px; height: 36px; flex-basis: 36px; font-size: 19px; }
+.brand-copy .eyebrow { color: #d7bc78; font-size: 8px; }
+h1 { color: #f5eedb; font-size: 17px; }
+h1 span { color: #c9c1a9; font-size: 11px; }
+.season-controls { gap: 7px; }
+.season-stamp { padding: 5px 8px; border-color: #d0bd8a55; color: #f1dfab; background: #1d3026d9; }
+.season-stamp strong { color: #fff3d4; }
+.next-season-button { padding: 8px 9px; border-color: #bba565; color: #25372a; background: #dfc77e; font-size: 8px; }
+.next-season-button:hover:not(:disabled) { background: #f1d991; }
+.resource-bar { position: absolute; z-index: 19; top: 14px; right: 14px; display: grid; width: min(570px, calc(100vw - 28px)); grid-template-columns: repeat(8, minmax(0, 1fr)); margin: 0; overflow: hidden; border-color: #e8dfc544; border-radius: 12px; background: #17251fdc; box-shadow: 0 8px 22px #12201844; backdrop-filter: blur(12px); }
+.resource { min-width: 0; min-height: 44px; flex-direction: column; justify-content: center; gap: 1px; padding: 3px 1px; border-color: #e8dfc522; text-align: center; }
+.resource-icon { width: 16px; height: 16px; flex-basis: 16px; color: #eddaaa !important; background: #f3ead51c; font-size: 10px; }
+.resource small { overflow: hidden; max-width: 100%; color: #c9c5b4; font-size: 6px; text-overflow: ellipsis; white-space: nowrap; }
+.resource strong { margin-top: 0; color: #fff5dc; font-size: 9px; }
+.threat-resource strong { font-size: 7px; }
+.story-banner { display: none; }
+.campaign-grid { position: absolute; z-index: 0; inset: 0; display: block; }
+.map-panel { position: absolute; inset: 0; overflow: hidden; padding: 0; border: 0; border-radius: 0; background: #587e4d; box-shadow: none; }
+.map-panel::after { position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg, #13251b88 0, transparent 24%, transparent 68%, #14251dc9 100%); content: ""; pointer-events: none; }
+.map-panel > .panel-heading, .map-panel > .map-note { display: none; }
+.settlement-frame { position: absolute; z-index: 0; inset: 0; margin: 0; overflow: hidden; border: 0; border-radius: 0; background: #527449; box-shadow: none; }
+.settlement-map { width: 100%; height: 100%; }
+.scene-caption { position: absolute; z-index: 4; bottom: 94px; left: 16px; width: fit-content; min-width: 180px; border: 1px solid #f3ecd044; border-radius: 10px; background: #17251fce; box-shadow: 0 6px 20px #10201566; backdrop-filter: blur(8px); }
+.region-map-drawer, .management-drawer, .chronicle-drawer { color: #f7f1df; }
+.region-map-drawer > summary, .management-drawer > summary, .chronicle-drawer > summary { display: flex; min-height: 46px; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; border: 1px solid #e8dfc555; border-radius: 13px; color: #f8f0db; background: #17251feF; box-shadow: 0 8px 22px #12201855; cursor: pointer; font-size: 10px; font-weight: 700; list-style: none; backdrop-filter: blur(12px); }
+.region-map-drawer > summary::-webkit-details-marker, .management-drawer > summary::-webkit-details-marker, .chronicle-drawer > summary::-webkit-details-marker { display: none; }
+.region-map-drawer > summary::before, .management-drawer > summary::before, .chronicle-drawer > summary::before { color: #e1c575; font-size: 14px; }
+.region-map-drawer > summary::before { content: "⌖"; }
+.management-drawer > summary::before { content: "⚒"; }
+.chronicle-drawer > summary::before { content: "✧"; }
+.region-map-drawer > summary strong, .management-drawer > summary strong { color: #e0c775; font-size: 9px; }
+.region-map-drawer[open] > summary, .management-drawer[open] > summary, .chronicle-drawer[open] > summary { border-color: #d6bd73; background: #253c2eeF; }
+.region-map-drawer { position: absolute; z-index: 12; bottom: 13px; left: 14px; width: min(430px, calc(100vw - 28px)); }
+.region-map-content { max-height: min(66dvh, 550px); overflow-y: auto; margin-bottom: 8px; padding: 12px; border: 1px solid #e8dfc555; border-radius: 14px; color: #26382c; background: #f7f4ecf2; box-shadow: 0 14px 36px #101c1666; }
+.region-map-content .map-note { margin: 0 0 5px; font-size: 9px; }
+.map-wrap { margin: 0; }
+.campaign-map { max-height: 260px; }
+.region-map-content .map-legend { margin: 5px 0 8px; }
+.region-map-content .campaign-progress { padding-top: 8px; }
+.side-column { position: absolute; z-index: 14; right: 14px; bottom: 13px; display: block; width: min(390px, calc(100vw - 28px)); pointer-events: none; }
+.management-drawer { pointer-events: auto; }
+.management-drawer > summary { width: 100%; }
+.management-content { display: grid; max-height: min(69dvh, 620px); gap: 8px; overflow-y: auto; margin-bottom: 8px; padding: 9px; border: 1px solid #e8dfc555; border-radius: 14px; color: #293d30; background: #f7f4ecf2; box-shadow: 0 14px 36px #101c1666; }
+.management-drawer[open] { display: flex; flex-direction: column-reverse; }
+.management-content .region-card, .management-content .action-card { padding: 11px; }
+.management-content .region-description { min-height: 0; }
+.management-content .build-options { grid-template-columns: 1fr 1fr; }
+.bottom-grid { position: absolute; z-index: 16; bottom: 13px; left: 50%; display: flex; width: max-content; max-width: calc(100vw - 28px); align-items: center; gap: 8px; margin: 0; transform: translateX(-50%); pointer-events: none; }
+.army-card { display: flex; min-height: 46px; align-items: center; gap: 8px; padding: 5px 9px; border-color: #e8dfc555; border-radius: 13px; color: #f7f1df; background: #17251feF; box-shadow: 0 8px 22px #12201855; backdrop-filter: blur(12px); pointer-events: auto; }
+.army-card .panel-heading { gap: 7px; }
+.army-card .eyebrow, .army-card h2, .army-copy, .army-control { display: none; }
+.army-count { padding: 6px 8px; color: #f4e3b2; background: #e4d19d1e; white-space: nowrap; }
+.army-card .secondary-button { min-height: 34px; border-color: #d7c27c; color: #f6ecd2; background: #304434; white-space: nowrap; }
+.army-card .secondary-button:hover:not(:disabled) { background: #405b43; }
+.chronicle-drawer { position: relative; pointer-events: auto; }
+.chronicle-content { position: absolute; bottom: 54px; left: 50%; width: min(330px, calc(100vw - 28px)); padding: 12px; border: 1px solid #e8dfc555; border-radius: 14px; color: #293d30; background: #f7f4ecf2; box-shadow: 0 14px 36px #101c1666; transform: translateX(-50%); backdrop-filter: blur(12px); }
+.chronicle-content .text-button { color: #856d3d; font-size: 10px; }
+.event-log { max-height: 190px; margin-top: 8px; }
+.event-log li { font-size: 9px; }
+.event-log time { font-size: 8px; }
+footer { display: none; }
+
+@media (min-width: 1100px) {
+  .resource-bar { top: 77px; left: 14px; right: auto; }
+}
+@media (max-width: 1099px) {
+  .resource-bar { top: 76px; right: 14px; left: 14px; width: auto; }
+}
+@media (max-width: 820px) {
+  .game-shell { padding: 0; }
+  .campaign-grid { display: block; }
+  .campaign-map { max-height: 230px; }
+  .region-map-drawer, .side-column { width: min(220px, calc((100vw - 150px) / 2)); }
+}
+@media (max-width: 650px) {
+  .game-shell { min-height: 420px; padding: 0; }
+  .masthead { top: 9px; left: 9px; right: 9px; width: auto; gap: 7px; padding: 6px 8px; }
+  .brand-mark { width: 31px; height: 31px; flex-basis: 31px; font-size: 17px; }
+  .brand-copy { min-width: 0; }
+  .brand-copy .eyebrow { margin-bottom: 1px; font-size: 6px; letter-spacing: .08em; }
+  h1 { font-size: 12px; line-height: 1.25; white-space: nowrap; }
+  h1 span { display: inline; font-size: 8px; }
+  .season-controls { flex-direction: row; align-items: center; gap: 4px; }
+  .season-stamp { gap: 4px; padding: 4px 5px; }
+  .season-icon { font-size: 11px; }
+  .season-stamp small { font-size: 7px; }
+  .season-stamp strong { font-size: 7px; }
+  .next-season-button { max-width: 94px; padding: 6px 5px; font-size: 6px; white-space: normal; }
+  .resource-bar { top: 57px; right: 9px; left: 9px; width: auto; grid-template-columns: repeat(8, minmax(0, 1fr)); border-radius: 10px; }
+  .resource { min-height: 39px; gap: 0; padding: 2px 0; }
+  .resource-icon { width: 13px; height: 13px; flex-basis: 13px; font-size: 8px; }
+  .resource small { font-size: 5px; }
+  .resource strong { font-size: 8px; }
+  .threat-resource strong { font-size: 6px; }
+  .settlement-frame { border: 0; }
+  .settlement-map { width: 100%; height: 100%; }
+  .settlement-markers text { font-size: 16px; }
+  .settlement-markers .map-direction { font-size: 13px; }
+  .settlement-markers .river-label text { font-size: 19px; }
+  .settlement-markers .site-label text { font-size: 15px; }
+  .scene-caption { bottom: 112px; left: 9px; min-width: 150px; padding: 7px 9px; font-size: 7px; }
+  .region-map-drawer { bottom: 57px; left: 8px; width: min(154px, calc((100vw - 30px) / 2)); }
+  .region-map-drawer > summary, .management-drawer > summary, .chronicle-drawer > summary { min-height: 43px; gap: 4px; padding: 0 8px; border-radius: 11px; font-size: 8px; }
+  .region-map-drawer > summary strong, .management-drawer > summary strong { font-size: 7px; }
+  .region-map-content { max-height: 62dvh; padding: 8px; }
+  .campaign-map { max-height: 190px; }
+  .side-column { right: 8px; bottom: 57px; width: min(154px, calc((100vw - 30px) / 2)); }
+  .management-drawer > summary { min-height: 43px; }
+  .management-content { max-height: 62dvh; gap: 6px; padding: 7px; }
+  .management-content .build-options { grid-template-columns: 1fr; }
+  .management-content .build-button { padding: 6px; }
+  .management-content .region-action { gap: 4px; }
+  .management-content .region-card, .management-content .action-card { padding: 9px; }
+  .bottom-grid { bottom: 8px; left: 50%; gap: 5px; max-width: calc(100vw - 16px); }
+  .army-card { min-height: 43px; gap: 4px; padding: 4px 6px; border-radius: 11px; }
+  .army-count { padding: 5px 6px; font-size: 7px; }
+  .army-count b { font-size: 9px; }
+  .army-card .secondary-button { min-height: 32px; padding: 5px 6px; font-size: 6px; }
+  .chronicle-drawer > summary { min-height: 43px; }
+  .chronicle-content { bottom: 50px; width: min(290px, calc(100vw - 16px)); padding: 9px; }
+}
+@media (max-width: 370px) {
+  .masthead { gap: 5px; }
+  h1 { font-size: 11px; }
+  h1 span { font-size: 7px; }
+  .next-season-button { max-width: 76px; }
+  .region-map-drawer, .side-column { width: calc((100vw - 26px) / 2); }
+  .region-map-drawer > summary, .management-drawer > summary { font-size: 7px; }
+  .army-card .secondary-button { max-width: 92px; white-space: normal; line-height: 1.2; }
+}

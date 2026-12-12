@@ -215,6 +215,7 @@ function renderSettlement(region) {
   $("#settlement-region-label").textContent = region.name;
   $("#settlement-banner-title").textContent = region.name;
   $("#settlement-banner-subtitle").textContent = `${isOwned ? "შენი მხარე" : "მეზობელი მხარე"} · ${seasons[state.season]}`;
+  $("#management-region-label").textContent = region.name;
   $("#scene-status").textContent = underThreat ? "შემოსევის საფრთხე" : isOwned ? "შენი დასახლება" : "მხარის წინასწარი ხედი";
   $("#settlement-map").setAttribute(
     "aria-label",
@@ -254,6 +255,7 @@ function render() {
   $("#army-size").textContent = state.army;
   $("#army-copy").textContent = `ლაშქარი ${state.army} მეომრისგან შედგება. რთული რელიეფი და გამაგრებული მხარე თავდაცვას აძლიერებს.`;
   $("#unification-progress").textContent = `${claimed.length} / ${Object.keys(regions).length} მხარე`;
+  $("#region-drawer-label").textContent = `${claimed.length} / ${Object.keys(regions).length}`;
   $("#progress-fill").style.width = `${claimed.length / Object.keys(regions).length * 100}%`;
   $("#chapter-title").textContent = claimed.length === Object.keys(regions).length
     ? "ფინალი · ერთიანი სამეფო"

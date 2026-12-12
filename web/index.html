@@ -52,7 +52,7 @@
           </div>
           <p class="map-note">ააშენე და გააძლიერე შენი დასახლება · აირჩიე მხარე ქვედა რუკაზე</p>
           <div class="settlement-frame">
-            <svg id="settlement-map" class="settlement-map" viewBox="0 0 900 560" role="img" aria-label="ქართლის შუა საუკუნეების სოფლის ზედხედის რუკა">
+            <svg id="settlement-map" class="settlement-map" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="ქართლის შუა საუკუნეების სოფლის ზედხედის რუკა">
               <defs>
                 <linearGradient id="settlement-grass" x2="0" y2="1">
                   <stop offset="0" stop-color="#8caa68"/>
@@ -231,12 +231,11 @@
             </svg>
             <div class="scene-caption"><span><i class="scene-dot"></i> <span id="scene-status">შენი დასახლება</span></span><span>ზედხედის სტრატეგიული რუკა</span></div>
           </div>
-          <div class="region-map-heading">
-            <div><p class="eyebrow">სამეფოს მიწები</p><h3>საქართველოს მხარეები</h3></div>
-            <span class="map-key"><i></i> შენი სამეფო</span>
-          </div>
-          <p class="map-note">აირჩიე მეზობელი მხარე ვაჭრობის, კავშირისა თუ შემოერთებისთვის</p>
-          <div class="map-wrap">
+          <details class="region-map-drawer">
+            <summary><span>საქართველოს მხარეები</span><strong id="region-drawer-label">1 / 10</strong></summary>
+            <div class="region-map-content">
+              <p class="map-note">აირჩიე მხარე — ვაჭრობისთვის, კავშირისთვის ან შემოერთებისთვის</p>
+              <div class="map-wrap">
             <svg id="campaign-map" class="campaign-map" viewBox="0 0 640 410" role="group" aria-label="საქართველოს მხარეების სქემატური რუკა">
               <defs>
                 <pattern id="terrain" width="18" height="18" patternUnits="userSpaceOnUse">
@@ -273,12 +272,17 @@
               <text class="map-water" x="490" y="345">შავი ზღვა</text>
               <g class="compass" aria-hidden="true"><text x="590" y="68">N</text><path d="M590 76v26m-7-8 7 8 7-8"/></g>
             </svg>
-          </div>
-          <div class="map-legend"><span><i class="legend-dot owned-dot"></i>შენი სამეფო</span><span><i class="legend-dot neighbor-dot"></i>მეზობელი მხარე</span><span><i class="legend-dot locked-dot"></i>ჯერ მიუწვდომელი</span></div>
-          <div class="campaign-progress"><div class="progress-label"><span>საქართველოს გაერთიანება</span><strong id="unification-progress">1 / 10 მხარე</strong></div><div class="progress-track"><span id="progress-fill"></span></div></div>
+              </div>
+              <div class="map-legend"><span><i class="legend-dot owned-dot"></i>შენი სამეფო</span><span><i class="legend-dot neighbor-dot"></i>მეზობელი მხარე</span><span><i class="legend-dot locked-dot"></i>ჯერ მიუწვდომელი</span></div>
+              <div class="campaign-progress"><div class="progress-label"><span>საქართველოს გაერთიანება</span><strong id="unification-progress">1 / 10 მხარე</strong></div><div class="progress-track"><span id="progress-fill"></span></div></div>
+            </div>
+          </details>
         </section>
 
         <aside class="side-column">
+          <details class="management-drawer">
+            <summary><span>სამეფოს მართვა</span><strong id="management-region-label">ქართლი</strong></summary>
+            <div class="management-content">
           <section class="region-card panel" aria-live="polite">
             <div class="region-card-heading"><div><p class="eyebrow" id="region-status">სამეფოს გული</p><h2 id="region-name">ქართლი</h2></div><span id="region-seal" class="region-seal" aria-hidden="true">♜</span></div>
             <p id="region-description" class="region-description"></p>
@@ -305,6 +309,8 @@
             </div>
             <p class="economy-note">ყანა მოსავალს ზაფხულსა და შემოდგომაზე იძლევა. ზამთარში ლაშქარს ხორბალი სჭირდება; ბეღელი ზრდის შენახვის ზღვარს.</p>
           </section>
+            </div>
+          </details>
         </aside>
       </section>
 
@@ -315,10 +321,10 @@
           <div class="army-control"><span>მეომრების გაწვევა</span><strong>◈ 8 · ✳ 4</strong></div>
           <button id="recruit-button" class="secondary-button" type="button">+ მოიწვიე 2 მეომარი</button>
         </section>
-        <section class="chronicle-card panel">
-          <div class="panel-heading compact-heading"><div><p class="eyebrow">სამეფო მატიანე</p><h2>მოვლენები</h2></div><button id="restart" class="text-button" type="button">↺ ახალი კამპანია</button></div>
-          <ol id="event-log" class="event-log" aria-live="polite"></ol>
-        </section>
+        <details class="chronicle-drawer">
+          <summary>მატიანე</summary>
+          <div class="chronicle-content"><button id="restart" class="text-button" type="button">↺ ახალი კამპანია</button><ol id="event-log" class="event-log" aria-live="polite"></ol></div>
+        </details>
       </section>
       <footer>გამოგონილი კამპანია, შთაგონებული შუა საუკუნეების საქართველოთი. რუკა სქემატურია და ისტორიულ საზღვრებს არ წარმოადგენს.</footer>
     </main>
