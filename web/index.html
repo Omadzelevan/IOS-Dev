@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ka">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17251f">
+    <meta name="description" content="საქართველოს ისტორიით შთაგონებული სვლებზე დაფუძნებული სტრატეგიული თამაში.">
+    <title>ქართლი — სტრატეგია</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="masthead">
+        <div class="brand-mark" aria-hidden="true">ქ</div>
+        <div>
+          <p class="eyebrow">ქართული სტრატეგიული თამაში</p>
+          <h1>ქართლი</h1>
+          <p class="subtitle">აირჩიე სვლა. შეცვალე ისტორია.</p>
+        </div>
+        <div class="era-stamp">შუა საუკუნეები <span>საქართველო</span></div>
+      </header>
+
+      <section class="battle-card" aria-label="ბრძოლის ველი">
+        <div class="battle-topline">
+          <div class="army army-georgian">
+            <span class="army-insignia" aria-hidden="true">♜</span>
+            <span><strong>ქართული ლაშქარი</strong><small id="georgian-count">3 მებრძოლი</small></span>
+          </div>
+          <div class="turn-indicator">
+            <span class="turn-dot" aria-hidden="true"></span>
+            <span id="turn-label">შენი სვლაა</span>
+          </div>
+          <div class="army army-enemy">
+            <span class="army-insignia" aria-hidden="true">⚑</span>
+            <span><strong>მოწინააღმდეგე</strong><small id="enemy-count">3 მებრძოლი</small></span>
+          </div>
+        </div>
+
+        <div class="field-heading">
+          <span>მტკვრის ველი</span>
+          <span>სვლა <b id="turn-count">1</b></span>
+        </div>
+        <div id="board" class="board" role="grid" aria-label="6-ზე-6 საბრძოლო დაფა"></div>
+        <div class="board-coordinates" aria-hidden="true">
+          <span>ჩრდილოეთი</span><span class="coordinate-line"></span><span>სამხრეთი</span>
+        </div>
+
+        <div class="battle-footer">
+          <p id="battle-message" class="battle-message" role="status" aria-live="polite">
+            აირჩიე ქართული რაზმი, შემდეგ გადააადგილე ან შეუტიე.
+          </p>
+          <button id="end-turn" class="primary-button" type="button">
+            მოწინააღმდეგის სვლა <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="lower-panel" aria-label="თამაშის ცნობარი">
+        <div class="instructions">
+          <p class="eyebrow">როგორ ვითამაშოთ</p>
+          <h2>დაგეგმე ყოველი ნაბიჯი</h2>
+          <p>აირჩიე მებრძოლი და მონიშნულ უჯრაზე გადაიყვანე. მოწინააღმდეგეს მეზობელი უჯრიდან შეუტიე. თითო რაზმი სვლაში ერთხელ მოქმედებს.</p>
+          <button id="restart" class="text-button" type="button">↺ თავიდან დაწყება</button>
+        </div>
+        <div class="unit-guide">
+          <p class="eyebrow">ქართული ლაშქარი</p>
+          <div class="unit-list">
+            <div class="unit-entry"><span class="unit-symbol commander">♛</span><span><strong>მხედართმთავარი</strong><small>ძლიერი დარტყმა · 3 სიცოცხლე</small></span></div>
+            <div class="unit-entry"><span class="unit-symbol infantry">⚔</span><span><strong>მეომარი</strong><small>ახლო ბრძოლა · 2 სიცოცხლე</small></span></div>
+            <div class="unit-entry"><span class="unit-symbol archer">➶</span><span><strong>მშვილდოსანი</strong><small>შეტევა 2 უჯრიდან · 2 სიცოცხლე</small></span></div>
+            <div class="unit-entry"><span class="unit-symbol cavalry">♞</span><span><strong>მხედარი</strong><small>სვლა 2 უჯრამდე · 2 სიცოცხლე</small></span></div>
+          </div>
+        </div>
+      </section>
+      <footer>ისტორიული ეპოქით შთაგონებული გამოგონილი ბრძოლა</footer>
+    </main>
+  </body>
+</html>
