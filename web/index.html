@@ -31,7 +31,10 @@
         <div class="resource"><span class="resource-icon gold" aria-hidden="true">◈</span><span><small>ხაზინა</small><strong id="gold-value">0</strong></span></div>
         <div class="resource"><span class="resource-icon grain" aria-hidden="true">✳</span><span><small>ხორბალი</small><strong id="wheat-value">0</strong></span></div>
         <div class="resource"><span class="resource-icon grapes" aria-hidden="true">●</span><span><small>ყურძენი</small><strong id="grapes-value">0</strong></span></div>
+        <div class="resource"><span class="resource-icon wood" aria-hidden="true">♧</span><span><small>ხე</small><strong id="wood-value">0</strong></span></div>
+        <div class="resource"><span class="resource-icon stone" aria-hidden="true">◆</span><span><small>ქვა</small><strong id="stone-value">0</strong></span></div>
         <div class="resource"><span class="resource-icon people" aria-hidden="true">♟</span><span><small>მოსახლეობა</small><strong id="people-value">0</strong></span></div>
+        <div class="resource"><span class="resource-icon unity" aria-hidden="true">✦</span><span><small>ერთიანობა</small><strong id="unity-value">0</strong></span></div>
         <div class="resource threat-resource"><span class="resource-icon threat" aria-hidden="true">⚑</span><span><small>საფრთხე</small><strong id="threat-value">მშვიდობა</strong></span></div>
       </section>
 
@@ -94,6 +97,7 @@
           <section class="region-card panel" aria-live="polite">
             <div class="region-card-heading"><div><p class="eyebrow" id="region-status">სამეფოს გული</p><h2 id="region-name">ქართლი</h2></div><span id="region-seal" class="region-seal" aria-hidden="true">♜</span></div>
             <p id="region-description" class="region-description"></p>
+            <p id="region-trait" class="region-trait"></p>
             <div class="region-stats"><span>მოსახლეობა</span><strong id="region-population">0</strong><span>შენობები</span><strong id="building-count">0</strong></div>
             <div id="region-buildings" class="building-list"></div>
             <div id="region-action" class="region-action"></div>
@@ -108,8 +112,13 @@
               <button class="build-button" data-build="vineyard" type="button"><span class="build-icon vineyard-icon">●</span><span><strong>ვენახი</strong><small>ყურძენი +5/სეზონი</small></span><b>◈ 18</b></button>
               <button class="build-button" data-build="mill" type="button"><span class="build-icon mill-icon">⚙</span><span><strong>წისქვილი</strong><small>ხორბლის მოსავალი +50%</small></span><b>◈ 25</b></button>
               <button class="build-button" data-build="fort" type="button"><span class="build-icon fort-icon">▦</span><span><strong>გალავანი</strong><small>თავდაცვის ძალა +4</small></span><b>◈ 30</b></button>
+              <button class="build-button" data-build="granary" type="button"><span class="build-icon granary-icon">▤</span><span><strong>ბეღელი</strong><small>ხორბლის საცავი +30</small></span><b>◈ 18 · ხე 3</b></button>
+              <button class="build-button" data-build="watchtower" type="button"><span class="build-icon tower-icon">♜</span><span><strong>საგუშაგო კოშკი</strong><small>თავდაცვა +3 · საფრთხის შეტყობინება</small></span><b>◈ 22 · ხე 4</b></button>
+              <button class="build-button" data-build="smithy" type="button"><span class="build-icon smithy-icon">⚒</span><span><strong>სამჭედლო</strong><small>ლაშქრის ძალა +2</small></span><b>◈ 24 · ქვა 3</b></button>
+              <button class="build-button" data-build="road" type="button"><span class="build-icon road-icon">⌁</span><span><strong>გზა</strong><small>შემოსავალი +2/სეზონი</small></span><b>◈ 12 · ქვა 2</b></button>
+              <button class="build-button" data-build="market" type="button"><span class="build-icon market-icon">⚖</span><span><strong>ბაზარი</strong><small>შემოსავალი +5/სეზონი</small></span><b>◈ 20 · ხე 2</b></button>
             </div>
-            <p class="economy-note">მოსავალი სეზონის დასრულებისას მიიღება. ზამთარში ლაშქარს ხორბალი სჭირდება.</p>
+            <p class="economy-note">ყანა მოსავალს ზაფხულსა და შემოდგომაზე იძლევა. ზამთარში ლაშქარს ხორბალი სჭირდება; ბეღელი ზრდის შენახვის ზღვარს.</p>
           </section>
         </aside>
       </section>
