@@ -136,6 +136,10 @@ function ownedBuildingCount(id) {
   return state.regions[id].buildings.length;
 }
 
+function regionDefense(id) {
+  return regions[id].defense + state.regions[id].buildings.filter((building) => building === "fort").length * 4;
+}
+
 function buildingTotal(type) {
   return ownedRegionIds().reduce(
     (total, id) => total + state.regions[id].buildings.filter((building) => building === type).length,
@@ -253,7 +257,6 @@ function renderRegionAction(region) {
   button.className = "capture-button";
   button.type = "button";
   button.disabled = state.gold < 25 || state.wheat < 8 || state.army < 3 || Boolean(state.raid);
-  button.textContent = "მოამზადე ლაშქრობა · ◈ 25 · ✳ 8";
   button.textContent = "გაილაშქრე და შემოიერთე · ◈ 25 · ✳ 8";
   button.addEventListener("click", () => claimRegion(region.id));
   action.append(button);
@@ -394,20 +397,26 @@ function openRaid() {
   const targetId = frontier.includes(state.selected) ? state.selected : frontier[0] || "kartli";
   const enemyStrength = 6 + Math.floor(state.turns / 3) + Math.max(0, ownedRegionIds().length - 1);
   state.raid = { targetId, enemyStrength };
+  showRaid();
+}
+
+function showRaid() {
+  if (!state.raid) return;
+  const { targetId, enemyStrength } = state.raid;
   $("#raid-region-name").textContent = regions[targetId].name;
   $("#raid-strength").textContent = enemyStrength;
-  $("#raid-army-strength").textContent = state.army + regions[targetId].defense;
-  $("#raid-description").textContent = `მტრის რაზმი ${regions[targetId].name}-ს მოადგა. შეგიძლია ლაშქრით დახვდე ან ხაზინიდან გამოსასყიდი გადაიხადო. ${regions[targetId].defense > 1 ? "მთიანი რელიეფი შენს დაცვას აძლიერებს." : ""}`;
+  $("#raid-army-strength").textContent = state.army + regionDefense(targetId);
+  $("#raid-description").textContent = `მტრის რაზმი ${regions[targetId].name}-ს მოადგა. შეგიძლია ლაშქრით დახვდე ან ხაზინიდან გამოსასყიდი გადაიხადო. ${regionDefense(targetId) > regions[targetId].defense ? "რელიეფი და გალავანი შენს დაცვას აძლიერებს." : ""}`;
   $("#pay-ransom-button").disabled = state.gold < 20;
   render();
   save();
-  raidDialog.showModal();
+  if (!raidDialog.open) raidDialog.showModal();
 }
 
 function defendRaid() {
   if (!state.raid) return;
   const { targetId, enemyStrength } = state.raid;
-  const defense = state.army + regions[targetId].defense + state.regions[targetId].buildings.filter((building) => building === "fort").length * 4;
+  const defense = state.army + regionDefense(targetId);
   if (defense >= enemyStrength) {
     state.gold += 12;
     state.wheat += 5;
@@ -437,16 +446,6 @@ function closeRaid() {
   state.raid = null;
   raidDialog.close();
   render();
-  if (state.raid) {
-    const { targetId, enemyStrength } = state.raid;
-    $("#raid-region-name").textContent = regions[targetId].name;
-    $("#raid-strength").textContent = enemyStrength;
-    $("#raid-army-strength").textContent = state.army + regions[targetId].defense
-      + state.regions[targetId].buildings.filter((building) => building === "fort").length * 4;
-    $("#raid-description").textContent = `მტრის რაზმი ${regions[targetId].name}-ს მოადგა. შეგიძლია ლაშქრით დახვდე ან ხაზინიდან გამოსასყიდი გადაიხადო. ${regions[targetId].defense > 1 ? "მთიანი რელიეფი შენს დაცვას აძლიერებს." : ""}`;
-    $("#pay-ransom-button").disabled = state.gold < 20;
-    raidDialog.showModal();
-  }
   save();
 }
 
@@ -477,3 +476,4 @@ $("#defend-button").addEventListener("click", defendRaid);
 $("#pay-ransom-button").addEventListener("click", payRansom);
 
 render();
+if (state.raid) showRaid();
