@@ -208,6 +208,33 @@ function selectedRegion() {
   return regions[id] ? { id, ...regions[id], status: state.regions[id] } : null;
 }
 
+function renderSettlement(region) {
+  if (!region) return;
+  const isOwned = region.status.owned;
+  const underThreat = state.raid?.targetId === region.id || state.forecastId === region.id;
+  $("#settlement-region-label").textContent = region.name;
+  $("#settlement-banner-title").textContent = region.name;
+  $("#settlement-banner-subtitle").textContent = `${isOwned ? "შენი მხარე" : "მეზობელი მხარე"} · ${seasons[state.season]}`;
+  $("#scene-status").textContent = underThreat ? "შემოსევის საფრთხე" : isOwned ? "შენი დასახლება" : "მხარის წინასწარი ხედი";
+  $("#settlement-map").setAttribute(
+    "aria-label",
+    `${region.name} — ${isOwned ? "შენი" : "მეზობელი"} შუა საუკუნეების დასახლების ზედხედის რუკა`,
+  );
+  $("#settlement-map").classList.toggle("under-threat", Boolean(underThreat));
+
+  const buildingCounts = Object.fromEntries(Object.keys(buildingTypes).map((type) => [
+    type,
+    isOwned ? region.status.buildings.filter((building) => building === type).length : 0,
+  ]));
+  for (const slot of document.querySelectorAll("[data-settlement-building]")) {
+    const type = slot.dataset.settlementBuilding;
+    const index = Number(slot.dataset.slot);
+    slot.hidden = index >= (buildingCounts[type] || 0);
+    if (type === "farm" || type === "vineyard") continue;
+    slot.setAttribute("aria-label", buildingTypes[type].name);
+  }
+}
+
 function render() {
   const selected = selectedRegion();
   const claimed = ownedRegionIds();
@@ -253,6 +280,7 @@ function render() {
   }
 
   if (selected) {
+    renderSettlement(selected);
     $("#region-name").textContent = selected.name;
     $("#region-description").textContent = selected.description;
     $("#region-trait").textContent = selected.trait;
