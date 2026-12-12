@@ -36,11 +36,11 @@ h1 span { color: #657365; font-size: 15px; font-weight: 500; }
 .next-season-button { padding: 9px 10px; border: 1px solid #294633; border-radius: 4px; color: #fff9eb; background: var(--forest); cursor: pointer; font-size: 8px; white-space: nowrap; }
 .next-season-button:hover:not(:disabled) { background: #315a43; }.next-season-button:disabled { opacity: .48; cursor: not-allowed; }
 
-.resource-bar { display: grid; grid-template-columns: repeat(5, 1fr); margin-bottom: 14px; border: 1px solid var(--border); border-radius: 6px; background: #f8f6ef; box-shadow: 0 3px 12px #25342b0c; }
+.resource-bar { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 14px; border: 1px solid var(--border); border-radius: 6px; background: #f8f6ef; box-shadow: 0 3px 12px #25342b0c; }
 .resource { display: flex; align-items: center; gap: 9px; min-height: 53px; padding: 8px 15px; border-right: 1px solid #e8e2d5; }
 .resource:last-child { border-right: 0; }
 .resource-icon { display: grid; width: 29px; height: 29px; flex: 0 0 29px; place-items: center; border-radius: 50%; background: #eeeadf; font-size: 16px; }
-.resource-icon.gold { color: #ad8945; }.resource-icon.grain { color: #a78d4f; }.resource-icon.grapes { color: #80527c; }.resource-icon.people { color: #52745f; }.resource-icon.threat { color: #6d8a6e; }
+.resource-icon.gold { color: #ad8945; }.resource-icon.grain { color: #a78d4f; }.resource-icon.grapes { color: #80527c; }.resource-icon.people { color: #52745f; }.resource-icon.threat { color: #6d8a6e; }.resource-icon.wood { color: #766047; }.resource-icon.stone { color: #77786f; }.resource-icon.unity { color: #9a7945; }
 .resource small, .resource strong { display: block; }
 .resource small { color: #777e74; font-size: 8px; }
 .resource strong { margin-top: 2px; color: #293d30; font-size: 13px; }
@@ -70,6 +70,7 @@ h1 span { color: #657365; font-size: 15px; font-weight: 500; }
 .region-shape.owned { fill: #648367; }
 .region-shape.owned:hover, .region-shape.owned.selected { fill: #456b4d; }
 .region-shape.selected { stroke: #e8c975; stroke-width: 4; }
+.region-shape.threatened { stroke: #a64e43; stroke-width: 5; filter: drop-shadow(0 0 4px #a64e4366); }
 .region-shape.neighbor { fill: #b0a06f; }
 .region-shape.locked { fill: #d1c9ae; }
 .region-shape.locked:hover { fill: #c4b995; }
@@ -91,13 +92,17 @@ h1 span { color: #657365; font-size: 15px; font-weight: 500; }
 .region-card-heading { display: flex; align-items: center; justify-content: space-between; }
 .region-seal { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #d8c99e; border-radius: 50%; color: #947c4e; background: #f1ecdc; font-size: 18px; }
 .region-description { min-height: 32px; margin: 8px 0 9px; color: #70776d; font-size: 9px; line-height: 1.8; }
+.region-trait { margin: -4px 0 9px; padding: 6px 8px; border-left: 2px solid #b89a5c; color: #7a6947; background: #f2eedf; font-size: 8px; line-height: 1.6; }
 .region-stats { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 6px; padding: 8px 0; border-top: 1px solid #e8e2d6; border-bottom: 1px solid #e8e2d6; color: #7e8178; font-size: 8px; }
 .region-stats strong { color: #415644; font-size: 9px; }
 .building-list { display: flex; flex-wrap: wrap; gap: 5px; min-height: 18px; margin: 8px 0; }
 .building-chip { padding: 4px 6px; border: 1px solid #e5dfd0; border-radius: 4px; color: #596959; background: #f3f0e5; font-size: 8px; }
-.region-action { min-height: 32px; }
+.region-action { display: grid; gap: 6px; min-height: 32px; padding-top: 6px; }
 .capture-button { width: 100%; padding: 8px 10px; border: 0; border-radius: 4px; color: #fff9eb; background: #74633e; cursor: pointer; font-size: 9px; }
-.capture-button:hover { background: #5e5134; }
+.capture-button:hover:not(:disabled) { background: #5e5134; }.capture-button:disabled { opacity: .48; cursor: not-allowed; }
+.diplomacy-button { width: 100%; padding: 7px 9px; border: 1px solid #c9c1ae; border-radius: 4px; color: #526553; background: #f8f6ef; cursor: pointer; font-size: 8px; }
+.diplomacy-button:hover:not(:disabled) { border-color: #9eaa8e; background: #eeecdf; }.diplomacy-button:disabled { opacity: .52; cursor: not-allowed; }
+.treaty-button { border-color: #b7c3a8; color: #3f6245; background: #eef1e8; }
 .region-action-note { color: #828579; font-size: 8px; }
 
 .action-card { padding: 14px 15px 12px; }
@@ -108,7 +113,7 @@ h1 span { color: #657365; font-size: 15px; font-weight: 500; }
 .build-button:hover:not(:disabled) { border-color: #b9aa7d; background: #f2efe3; }
 .build-button:disabled { opacity: .48; cursor: not-allowed; }
 .build-icon { display: grid; width: 26px; height: 26px; flex: 0 0 26px; place-items: center; border-radius: 5px; background: #eeeadc; font-size: 15px; }
-.house-icon { color: #796548; }.farm-icon { color: #8d7a3d; }.vineyard-icon { color: #815476; }.mill-icon { color: #667558; }.fort-icon { color: #786b58; }
+.house-icon { color: #796548; }.farm-icon { color: #8d7a3d; }.vineyard-icon { color: #815476; }.mill-icon { color: #667558; }.fort-icon { color: #786b58; }.granary-icon { color: #8b7847; }.tower-icon { color: #596c59; }.smithy-icon { color: #765d4c; }.road-icon { color: #837b66; }.market-icon { color: #8c7449; }
 .build-button span:nth-child(2) { min-width: 0; flex: 1; }
 .build-button strong, .build-button small { display: block; }
 .build-button strong { overflow: hidden; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
@@ -134,6 +139,8 @@ footer { margin: 13px auto 0; color: #85877e; font-size: 8px; text-align: center
 .raid-content { padding: 23px; }.raid-content h2 { margin: 0 0 10px; color: #3e4538; font-size: 18px; }.raid-content > p:not(.eyebrow) { color: #6f766b; font-size: 10px; line-height: 1.8; }
 .raid-strength { display: grid; grid-template-columns: 1fr auto; gap: 7px 12px; margin: 15px 0; padding: 10px; border: 1px solid #e5dfd1; border-radius: 5px; color: #777e73; font-size: 9px; }.raid-strength strong { color: #9b5146; text-align: right; }.raid-strength strong:last-child { color: #527053; }
 .raid-actions { display: flex; flex-wrap: wrap; gap: 8px; }.raid-actions button { min-height: 36px; }
+.primary-button { padding: 8px 12px; border: 1px solid #294633; border-radius: 4px; color: #fff9eb; background: var(--forest); cursor: pointer; font-size: 9px; }.primary-button:hover { background: #315a43; }
+.raid-actions button:disabled { opacity: .48; cursor: not-allowed; }
 
 @media (min-width: 1000px) { .map-panel { padding: 19px 22px 15px; }.campaign-map { max-height: 386px; } }
 @media (max-width: 820px) {
@@ -155,7 +162,7 @@ footer { margin: 13px auto 0; color: #85877e; font-size: 8px; text-align: center
   .story-emblem { width: 24px; height: 24px; flex-basis: 24px; font-size: 12px; }
   .story-banner p:last-child { font-size: 8px; }
   .story-quote { display: none; }
-  .resource-bar { grid-template-columns: repeat(5, 1fr); margin-bottom: 10px; }
+  .resource-bar { grid-template-columns: repeat(4, 1fr); margin-bottom: 10px; }
   .resource { min-height: 48px; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 1px; border-right: 1px solid #e8e2d5; text-align: center; }
   .resource-icon { width: 19px; height: 19px; flex-basis: 19px; font-size: 11px; }.resource small { font-size: 7px; }.resource strong { font-size: 10px; }.threat-resource strong { font-size: 7px; }
   .campaign-grid { grid-template-columns: 1fr; }

@@ -70,6 +70,7 @@ const initialState = () => ({
   year: 1,
   yearEvent: "normal",
   turns: 0,
+  forecastId: null,
   selected: "kartli",
   log: ["ქართლის დარბაზმა ახალი სამეფოს აღმშენებლობა დაიწყო."],
   relations: Object.fromEntries(Object.keys(regions).map((id) => [id, id === "kartli" ? 100 : 25])),
@@ -115,6 +116,7 @@ function loadState() {
       restored.year = Number.isInteger(saved.year) && saved.year > 0 ? saved.year : 1;
       restored.yearEvent = ["normal", "abundant", "drought", "fair"].includes(saved.yearEvent) ? saved.yearEvent : "normal";
       restored.turns = Number.isInteger(saved.turns) && saved.turns >= 0 ? saved.turns : 0;
+      restored.forecastId = regions[saved.forecastId] && saved.forecastId !== "kartli" ? saved.forecastId : null;
       restored.selected = regions[saved.selected] ? saved.selected : "kartli";
       restored.log = saved.log.filter((entry) => typeof entry === "string" || (entry && typeof entry.text === "string")).slice(0, 12);
       restored.raid = saved.raid && regions[saved.raid.targetId] && Number.isFinite(saved.raid.enemyStrength)
@@ -176,6 +178,10 @@ function totalPopulation() {
   return ownedRegionIds().reduce((total, id) => total + state.regions[id].population, 0);
 }
 
+function armyPower() {
+  return state.army + buildingTotal("smithy") * 2;
+}
+
 function neighborsOwned(id) {
   return regions[id].neighbors.some((neighbor) => state.regions[neighbor].owned);
 }
@@ -203,8 +209,8 @@ function render() {
   $("#stone-value").textContent = state.stone;
   $("#people-value").textContent = totalPopulation();
   $("#unity-value").textContent = state.unity;
-  $("#threat-value").textContent = state.raid ? "შემოსევა!" : state.turns % 4 === 3 ? "საფრთხის კვალი" : "მშვიდობა";
-  $("#threat-value").classList.toggle("danger-text", Boolean(state.raid) || state.turns % 4 === 3);
+  $("#threat-value").textContent = state.raid ? "შემოსევა!" : state.forecastId ? "მტრის კვალი" : "მშვიდობა";
+  $("#threat-value").classList.toggle("danger-text", Boolean(state.raid || state.forecastId));
   $("#army-size").textContent = state.army;
   $("#army-copy").textContent = `ლაშქარი ${state.army} მეომრისგან შედგება. რთული რელიეფი და გამაგრებული მხარე თავდაცვას აძლიერებს.`;
   $("#unification-progress").textContent = `${claimed.length} / ${Object.keys(regions).length} მხარე`;
@@ -213,10 +219,12 @@ function render() {
     ? "ფინალი · ერთიანი სამეფო"
     : `თავი ${["I", "II", "III", "IV"][Math.min(claimed.length - 1, 3)]} · ${claimed.length === 1 ? "ქართლის დარბაზი" : "სამეფოს საზღვრები"}`;
   $("#story-text").textContent = claimed.length === Object.keys(regions).length
-    ? "ქართლიდან დაწყებული კამპანია ყველა მხარის გაერთიანებით დასრულდა. სამეფო ახლა შენს მიერ აშენებულ გზებს, სოფლებსა და საერთო თავდაცვას ეყრდნობა."
+    ? `ქართლიდან დაწყებული კამპანია ყველა მხარის გაერთიანებით დასრულდა. შეინარჩუნე მშვიდობა და მარაგი — ხალხის ერთიანობა ${state.unity}/100-ია.`
+    : state.forecastId
+      ? `მზვერავებმა ${regions[state.forecastId].name}-ისკენ მომავალი მტრის კვალი შენიშნეს. მოიმარაგე ხორბალი, გაამაგრე მხარე ან მოიხმე მოკავშირე.`
     : claimed.length === 1
-      ? "მტკვრის ხეობაში ახალი მმართველი სამეფოს აღდგენას იწყებს. გააძლიერე ქართლი, მოიმარაგე ლაშქრისთვის ხორბალი და დაიცავი ხალხი შემოსევებისგან."
-      : `${claimed.length} მხარე უკვე გაერთიანდა. გაამაგრე საზღვრები, გაანაწილე მოსავალი და მოამზადე შემდეგი ლაშქრობა.`;
+      ? "მტკვრის ხეობაში ახალი მმართველი სამეფოს აღდგენას იწყებს. გააძლიერე ქართლი, მოიმარაგე ლაშქრისა და ხალხისთვის ხორბალი და დაამყარე კავშირი მეზობლებთან."
+      : `${claimed.length} მხარე უკვე გაერთიანდა. გაამაგრე საზღვრები, გაანაწილე მოსავალი და აირჩიე დიპლომატია თუ ლაშქრობა.`;
 
   for (const shape of map.querySelectorAll("[data-region]")) {
     const id = shape.dataset.region;
@@ -224,7 +232,7 @@ function render() {
     shape.classList.toggle("neighbor", canClaim(id));
     shape.classList.toggle("locked", !state.regions[id].owned && !canClaim(id));
     shape.classList.toggle("selected", id === state.selected);
-    shape.classList.toggle("threatened", Boolean(state.raid && state.raid.targetId === id));
+    shape.classList.toggle("threatened", Boolean((state.raid && state.raid.targetId === id) || state.forecastId === id));
     shape.setAttribute("role", "button");
     shape.setAttribute("tabindex", "0");
     shape.setAttribute("aria-label", `${regions[id].name}${state.regions[id].owned ? ", სამეფოს მხარე" : canClaim(id) ? ", მეზობელი მხარე, შესაძლებელია მიერთება" : ", ჯერ მიუწვდომელი"}`);
@@ -533,20 +541,41 @@ function nextSeason() {
   collectIncome();
   state.turns += 1;
   state.season = (state.season + 1) % seasons.length;
-  if (state.season === 0) state.year += 1;
+  if (state.season === 0) {
+    state.year += 1;
+    const annualEvents = ["abundant", "drought", "fair"];
+    state.yearEvent = annualEvents[(state.year - 2) % annualEvents.length];
+    const eventNames = {
+      abundant: "უხვი მოსავლის წელი იწყება.",
+      drought: "გვალვის წელი იწყება — ხორბლის მოსავალი შემცირდება.",
+      fair: "სავაჭრო დღესასწაულის წელი იწყება — ვენახი და სავაჭრო გზები მეტ შემოსავალს მოიტანს.",
+    };
+    addEvent(eventNames[state.yearEvent]);
+  }
   addEvent(`ახალი სეზონი დადგა — ${seasons[state.season]}.`);
   render();
 
   if (state.turns % 4 === 0 && ownedRegionIds().length > 0) {
     openRaid();
   } else {
+    const hasWatchtower = buildingTotal("watchtower") > 0;
+    const warningDue = state.turns % 4 === 3 || (hasWatchtower && state.turns % 4 === 2);
+    if (warningDue && !state.forecastId) {
+      state.forecastId = frontierTarget();
+      addEvent(`მზვერავებმა ${regions[state.forecastId].name}-თან მტრის კვალი შენიშნეს. შემოსევა ახლოვდება.`);
+      render();
+    }
     save();
   }
 }
 
-function openRaid() {
+function frontierTarget() {
   const frontier = ownedRegionIds().filter((id) => regions[id].neighbors.some((neighbor) => !state.regions[neighbor].owned));
-  const targetId = frontier.includes(state.selected) ? state.selected : frontier[0] || "kartli";
+  return frontier.includes(state.selected) ? state.selected : frontier[0] || state.selected || "kartli";
+}
+
+function openRaid() {
+  const targetId = state.forecastId || frontierTarget();
   const enemyStrength = 6 + Math.floor(state.turns / 3) + Math.max(0, ownedRegionIds().length - 1);
   state.raid = { targetId, enemyStrength };
   showRaid();
@@ -557,8 +586,11 @@ function showRaid() {
   const { targetId, enemyStrength } = state.raid;
   $("#raid-region-name").textContent = regions[targetId].name;
   $("#raid-strength").textContent = enemyStrength;
-  $("#raid-army-strength").textContent = state.army + regionDefense(targetId);
-  $("#raid-description").textContent = `მტრის რაზმი ${regions[targetId].name}-ს მოადგა. შეგიძლია ლაშქრით დახვდე ან ხაზინიდან გამოსასყიდი გადაიხადო. ${regionDefense(targetId) > regions[targetId].defense ? "რელიეფი და გალავანი შენს დაცვას აძლიერებს." : ""}`;
+  $("#raid-army-strength").textContent = armyPower() + regionDefense(targetId);
+  $("#raid-description").textContent = `მტრის რაზმი ${regions[targetId].name}-ს მოადგა. შეგიძლია ლაშქრით დახვდე, მოკავშირე მოიხმო ან ხაზინიდან გამოსასყიდი გადაიხადო. ${regionDefense(targetId) > regions[targetId].defense ? "რელიეფი, მოკავშირეები და სიმაგრეები შენს დაცვას აძლიერებს." : ""}`;
+  $("#ally-button").disabled = state.allies.length === 0 || state.grapes < 2;
+  $("#ally-button").title = state.allies.length === 0 ? "ჯერ მეზობელ მხარესთან კავშირი დაამყარე."
+    : state.grapes < 2 ? "მოკავშირის მოსახმობად ყურძენი არ კმარა." : "";
   $("#pay-ransom-button").disabled = state.gold < 20;
   render();
   save();
@@ -568,10 +600,11 @@ function showRaid() {
 function defendRaid() {
   if (!state.raid) return;
   const { targetId, enemyStrength } = state.raid;
-  const defense = state.army + regionDefense(targetId);
+  const defense = armyPower() + regionDefense(targetId) + (state.raid.support || 0);
   if (defense >= enemyStrength) {
     state.gold += 12;
     state.wheat += 5;
+    state.unity = Math.min(100, state.unity + 3);
     addEvent(`${regions[targetId].name}-თან შემოსევა მოიგერიე. ტყვეები და მარაგი ხაზინას შეემატა.`);
   } else {
     const losses = Math.min(state.army, Math.max(1, Math.ceil((enemyStrength - defense) / 2)));
@@ -580,9 +613,23 @@ function defendRaid() {
     const stolenWheat = Math.min(state.wheat, 6);
     state.gold -= stolenGold;
     state.wheat -= stolenWheat;
-    addEvent(`${regions[targetId].name}-თან ბრძოლა მძიმე გამოდგა: ${losses} მეომარი დაეცა და მტერმა მარაგი წაიღო.`);
+    state.unity = Math.max(0, state.unity - 6);
+    const damagedBuildingIndex = state.regions[targetId].buildings.findIndex((building) => ["fort", "watchtower", "market"].includes(building));
+    const damagedBuilding = damagedBuildingIndex >= 0 ? state.regions[targetId].buildings.splice(damagedBuildingIndex, 1)[0] : null;
+    addEvent(`${regions[targetId].name}-თან ბრძოლა მძიმე გამოდგა: ${losses} მეომარი დაეცა, მარაგი დაიკარგა${damagedBuilding ? ` და ${buildingTypes[damagedBuilding].name} დაინგრა` : ""}. ერთიანობა 6-ით დაეცა.`);
   }
   closeRaid();
+}
+
+function callAllies() {
+  if (!state.raid || state.allies.length === 0 || state.grapes < 2) return;
+  state.grapes -= 2;
+  state.raid.support = 2;
+  addEvent("მოკავშირეებმა დამხმარე რაზმი გამოგზავნეს: თავდაცვა +2.");
+  $("#raid-army-strength").textContent = armyPower() + regionDefense(state.raid.targetId) + 2;
+  $("#ally-button").disabled = true;
+  $("#ally-button").textContent = "მოკავშირე გზაშია · +2";
+  save();
 }
 
 function payRansom() {
@@ -590,12 +637,14 @@ function payRansom() {
   state.gold -= 20;
   const loss = Math.min(state.wheat, 4);
   state.wheat -= loss;
+  state.unity = Math.max(0, state.unity - 2);
   addEvent(`მოლაპარაკებით ${regions[state.raid.targetId].name} დაიცავი. გამოსასყიდი: ◈ 20 · ✳ ${loss}.`);
   closeRaid();
 }
 
 function closeRaid() {
   state.raid = null;
+  state.forecastId = null;
   raidDialog.close();
   render();
   save();
@@ -625,6 +674,7 @@ $("#recruit-button").addEventListener("click", recruit);
 $("#next-season").addEventListener("click", nextSeason);
 $("#restart").addEventListener("click", resetCampaign);
 $("#defend-button").addEventListener("click", defendRaid);
+$("#ally-button").addEventListener("click", callAllies);
 $("#pay-ransom-button").addEventListener("click", payRansom);
 
 render();
