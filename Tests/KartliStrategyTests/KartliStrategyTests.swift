@@ -5,8 +5,11 @@ import Testing
     var game = GameEngine()
     let start = BoardPosition(column: 1, row: 4)
 
-    #expect(!game.move(unitID: "georgian-infantry", to: BoardPosition(column: 1, row: 2)))
-    #expect(!game.move(unitID: "georgian-infantry", to: BoardPosition(column: 2, row: 5)))
+    let tooFar = game.move(unitID: "georgian-infantry", to: BoardPosition(column: 1, row: 2))
+    let occupied = game.move(unitID: "georgian-infantry", to: BoardPosition(column: 2, row: 5))
+
+    #expect(!tooFar)
+    #expect(!occupied)
     #expect(game.state.unit(at: start)?.id == "georgian-infantry")
 }
 
@@ -14,8 +17,11 @@ import Testing
     var game = GameEngine()
     let destination = BoardPosition(column: 1, row: 3)
 
-    #expect(game.move(unitID: "georgian-infantry", to: destination))
-    #expect(!game.move(unitID: "georgian-infantry", to: BoardPosition(column: 0, row: 3)))
+    let moved = game.move(unitID: "georgian-infantry", to: destination)
+    let movedAgain = game.move(unitID: "georgian-infantry", to: BoardPosition(column: 0, row: 3))
+
+    #expect(moved)
+    #expect(!movedAgain)
 }
 
 @Test func archerCanAttackAtRangeAndWinByDefeatingLastEnemy() {
@@ -29,7 +35,9 @@ import Testing
         activeSide: .georgian
     ))
 
-    #expect(game.attack(unitID: "georgian-archer", targetID: "opponent-commander"))
+    let attackSucceeded = game.attack(unitID: "georgian-archer", targetID: "opponent-commander")
+
+    #expect(attackSucceeded)
     #expect(game.state.outcome == .georgianVictory)
 }
 

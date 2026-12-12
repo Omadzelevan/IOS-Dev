@@ -79,7 +79,7 @@ struct ContentView: View {
                 selectedUnitID = nil
                 notice = ""
             } label: {
-                Label("მოწინააღმდეგის სვლა", systemImage: "arrow.trianglehead.2.clockwise")
+                Label("მოწინააღმდეგის სვლა", systemImage: "arrow.clockwise")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 13)
