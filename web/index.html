@@ -18,9 +18,12 @@
           <p class="eyebrow">ქართული სამეფოს ქრონიკები</p>
           <h1>ქართლი <span>— სამეფოს აღმასვლა</span></h1>
         </div>
-        <div class="season-stamp">
-          <span class="season-icon" aria-hidden="true">✦</span>
-          <span><small id="season-name">გაზაფხული</small><strong id="year-label">წელი 1</strong></span>
+        <div class="season-controls">
+          <div class="season-stamp">
+            <span class="season-icon" aria-hidden="true">✦</span>
+            <span><small id="season-name">გაზაფხული</small><strong id="year-label">წელი 1</strong></span>
+          </div>
+          <button id="next-season" class="next-season-button" type="button">დაასრულე სეზონი <span aria-hidden="true">→</span></button>
         </div>
       </header>
 
@@ -59,6 +62,18 @@
                 <path class="region-shape owned selected" data-region="kartli" d="M314 186 335 164 366 169 388 151 418 162 423 190 405 213 413 239 389 254 378 282 341 282 328 251 296 241 318 220Z"/>
                 <path class="region-shape locked" data-region="kakheti" d="M366 169 387 144 413 125 448 125 472 145 510 140 533 159 523 184 539 205 518 225 525 254 508 282 477 279 456 306 422 297 399 322 378 282 389 254 413 239 405 213 423 190 418 162 388 151Z"/>
               </g>
+              <g class="region-labels" aria-hidden="true">
+                <text x="146" y="141">აფხაზეთი</text>
+                <text x="145" y="198">სამეგრელო</text>
+                <text x="240" y="120">სვანეთი</text>
+                <text x="278" y="165">რაჭა</text>
+                <text x="163" y="246">გურია</text>
+                <text x="237" y="229">იმერეთი</text>
+                <text x="166" y="284">აჭარა</text>
+                <text x="273" y="296">სამცხე-ჯავახეთი</text>
+                <text x="354" y="225">ქართლი</text>
+                <text x="462" y="208">კახეთი</text>
+              </g>
               <path class="river" d="M167 199 C210 187 225 225 261 211 S316 194 346 211 398 218 435 194 481 191 510 215"/>
               <text class="map-caption" x="262" y="46">კავკასიონი</text>
               <text class="map-water" x="490" y="345">შავი ზღვა</text>
@@ -71,7 +86,7 @@
 
         <aside class="side-column">
           <section class="region-card panel" aria-live="polite">
-            <div class="region-card-heading"><div><p class="eyebrow" id="region-status">სამეფოს გული</p><h2 id="region-name">ქართლი</h2></div><span class="region-seal" aria-hidden="true">♜</span></div>
+            <div class="region-card-heading"><div><p class="eyebrow" id="region-status">სამეფოს გული</p><h2 id="region-name">ქართლი</h2></div><span id="region-seal" class="region-seal" aria-hidden="true">♜</span></div>
             <p id="region-description" class="region-description"></p>
             <div class="region-stats"><span>მოსახლეობა</span><strong id="region-population">0</strong><span>შენობები</span><strong id="building-count">0</strong></div>
             <div id="region-buildings" class="building-list"></div>

@@ -1,234 +1,435 @@
 "use strict";
 
-const SIZE = 6;
-const kinds = {
-  commander: { name: "მხედართმთავარი", symbol: "♛", move: 1, range: 1, power: 2, health: 3 },
-  infantry: { name: "მეომარი", symbol: "⚔", move: 1, range: 1, power: 1, health: 2 },
-  archer: { name: "მშვილდოსანი", symbol: "➶", move: 1, range: 2, power: 1, health: 2 },
-  cavalry: { name: "მხედარი", symbol: "♞", move: 2, range: 1, power: 2, health: 2 },
+const STORAGE_KEY = "kartli-kingdom-campaign-v1";
+const seasons = ["გაზაფხული", "ზაფხული", "შემოდგომა", "ზამთარი"];
+const buildingTypes = {
+  house: { name: "სახლი", icon: "⌂", cost: 12, limit: 6 },
+  farm: { name: "ხორბლის ყანა", icon: "✳", cost: 15, limit: 4 },
+  vineyard: { name: "ვენახი", icon: "●", cost: 18, limit: 3 },
+  mill: { name: "წისქვილი", icon: "⚙", cost: 25, limit: 1 },
 };
 
-const initialUnits = () => [
-  { id: "georgian-commander", side: "georgian", kind: "commander", x: 2, y: 5, hp: 3 },
-  { id: "georgian-infantry", side: "georgian", kind: "infantry", x: 1, y: 4, hp: 2 },
-  { id: "georgian-archer", side: "georgian", kind: "archer", x: 3, y: 4, hp: 2 },
-  { id: "opponent-commander", side: "opponent", kind: "commander", x: 3, y: 0, hp: 3 },
-  { id: "opponent-infantry", side: "opponent", kind: "infantry", x: 2, y: 1, hp: 2 },
-  { id: "opponent-cavalry", side: "opponent", kind: "cavalry", x: 4, y: 1, hp: 2 },
-];
+const regions = {
+  kartli: {
+    name: "ქართლი", description: "სამეფოს გული — მტკვრის ხეობა, გზების შესაყარი და პირველი სამეფო კარი.",
+    neighbors: ["kakheti", "imereti", "samtskhe", "racha"], defense: 1, population: 12,
+  },
+  kakheti: {
+    name: "კახეთი", description: "ნაყოფიერი ველები და ვენახები. აქაური ღვინო ვაჭრობასა და სამეფო ხაზინას გააძლიერებს.",
+    neighbors: ["kartli", "racha"], defense: 1, population: 7,
+  },
+  imereti: {
+    name: "იმერეთი", description: "დასავლეთის ნოყიერი მიწები და ტყეები — კარგი ადგილი მეურნეობისა და გზების გასავითარებლად.",
+    neighbors: ["kartli", "racha", "guria", "samtskhe", "svaneti", "samegrelo"], defense: 1, population: 8,
+  },
+  samtskhe: {
+    name: "სამცხე-ჯავახეთი", description: "სამხრეთის მთიანი მისადგომები. რთული რელიეფი მცველებს თავდაცვით უპირატესობას აძლევს.",
+    neighbors: ["kartli", "imereti", "ajara"], defense: 3, population: 6,
+  },
+  racha: {
+    name: "რაჭა-ლეჩხუმი", description: "მთის ვიწრო გზები და ხეობები — მცირე ლაშქარსაც შეუძლია გზის დაცვა.",
+    neighbors: ["kartli", "kakheti", "imereti", "svaneti"], defense: 3, population: 4,
+  },
+  guria: {
+    name: "გურია", description: "დასავლეთის მწვანე მხარე, სადაც ბაღები და სანაპიროსკენ მიმავალი გზები ვითარდება.",
+    neighbors: ["imereti", "ajara", "samegrelo"], defense: 1, population: 4,
+  },
+  samegrelo: {
+    name: "სამეგრელო", description: "ნაყოფიერი დაბლობები და დასავლეთის სავაჭრო გზები.",
+    neighbors: ["imereti", "guria", "svaneti", "abkhazia"], defense: 1, population: 6,
+  },
+  svaneti: {
+    name: "სვანეთი", description: "მაღალმთიანი ციხე-სოფლები — ბუნებრივი სიმაგრე და უსაფრთხო თავშესაფარი.",
+    neighbors: ["racha", "imereti", "samegrelo"], defense: 4, population: 3,
+  },
+  ajara: {
+    name: "აჭარა", description: "სამხრეთ-დასავლეთის მთიანი ბილიკები და ზღვისკენ მიმავალი გასასვლელები.",
+    neighbors: ["samtskhe", "guria"], defense: 2, population: 4,
+  },
+  abkhazia: {
+    name: "აფხაზეთი", description: "დასავლეთის ზღვისპირა მხარე, რომლის ნავსადგურები ვაჭრობის ახალ გზებს ხსნის.",
+    neighbors: ["samegrelo"], defense: 2, population: 5,
+  },
+};
 
-const board = document.querySelector("#board");
-const message = document.querySelector("#battle-message");
-const endTurnButton = document.querySelector("#end-turn");
-const turnLabel = document.querySelector("#turn-label");
-const turnCount = document.querySelector("#turn-count");
-const georgianCount = document.querySelector("#georgian-count");
-const enemyCount = document.querySelector("#enemy-count");
-let units;
-let selectedId;
-let acted;
-let gameOver;
-let turn;
-let activeSide;
+const initialState = () => ({
+  gold: 70,
+  wheat: 24,
+  grapes: 4,
+  army: 6,
+  season: 0,
+  year: 1,
+  turns: 0,
+  selected: "kartli",
+  log: ["ქართლის დარბაზმა ახალი სამეფოს აღმშენებლობა დაიწყო."],
+  regions: Object.fromEntries(Object.keys(regions).map((id) => [
+    id,
+    {
+      owned: id === "kartli",
+      population: id === "kartli" ? 12 : regions[id].population,
+      buildings: id === "kartli" ? ["house", "farm"] : [],
+    },
+  ])),
+  raid: null,
+});
 
-function resetGame() {
-  units = initialUnits();
-  selectedId = null;
-  acted = new Set();
-  gameOver = false;
-  turn = 1;
-  activeSide = "georgian";
-  message.textContent = "აირჩიე ქართული რაზმი, შემდეგ გადააადგილე ან შეუტიე.";
-  render();
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.regions?.kartli && Array.isArray(saved.log)) {
+      return { ...initialState(), ...saved, raid: null };
+    }
+  } catch {
+    // Ignore unavailable storage or invalid saved data and start a fresh campaign.
+  }
+  return initialState();
 }
 
-function distance(a, b) {
-  return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+let state = loadState();
+
+const $ = (selector) => document.querySelector(selector);
+const map = $("#campaign-map");
+const raidDialog = $("#raid-dialog");
+const eventLog = $("#event-log");
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    addEvent("შენახვა მიუწვდომელია — პროგრესი ამ ჩანართში დარჩება.");
+  }
 }
 
-function unitAt(x, y) {
-  return units.find((unit) => unit.x === x && unit.y === y);
+function addEvent(text) {
+  const label = `${seasons[state.season]} · ${state.year}`;
+  state.log.unshift({ label, text });
+  state.log = state.log.slice(0, 12);
+}
+
+function ownedRegionIds() {
+  return Object.keys(regions).filter((id) => state.regions[id].owned);
+}
+
+function ownedBuildingCount(id) {
+  return state.regions[id].buildings.length;
+}
+
+function buildingTotal(type) {
+  return ownedRegionIds().reduce(
+    (total, id) => total + state.regions[id].buildings.filter((building) => building === type).length,
+    0,
+  );
+}
+
+function totalPopulation() {
+  return ownedRegionIds().reduce((total, id) => total + state.regions[id].population, 0);
+}
+
+function neighborsOwned(id) {
+  return regions[id].neighbors.some((neighbor) => state.regions[neighbor].owned);
+}
+
+function canClaim(id) {
+  return !state.regions[id].owned && neighborsOwned(id);
+}
+
+function selectedRegion() {
+  const id = state.selected;
+  return regions[id] ? { id, ...regions[id], status: state.regions[id] } : null;
 }
 
 function render() {
-  board.replaceChildren();
-  for (let y = 0; y < SIZE; y += 1) {
-    for (let x = 0; x < SIZE; x += 1) {
-      const cell = document.createElement("button");
-      const unit = unitAt(x, y);
-      cell.type = "button";
-      cell.className = "cell";
-      cell.setAttribute("role", "gridcell");
-      cell.setAttribute("aria-label", unit
-        ? `${unit.side === "georgian" ? "ქართული ლაშქარი" : "მოწინააღმდეგე"}, ${kinds[unit.kind].name}, სიცოცხლე ${unit.hp}`
-        : `ცარიელი უჯრა, სვეტი ${x + 1}, მწკრივი ${y + 1}`);
-      cell.disabled = gameOver || activeSide !== "georgian";
+  const selected = selectedRegion();
+  const claimed = ownedRegionIds();
+  const season = seasons[state.season];
 
-      if (unit) {
-        const piece = document.createElement("span");
-        piece.className = `piece${unit.side === "opponent" ? " opponent" : ""}`;
-        piece.setAttribute("aria-hidden", "true");
-        const symbol = document.createElement("span");
-        symbol.className = "piece-symbol";
-        symbol.textContent = kinds[unit.kind].symbol;
-        const health = document.createElement("span");
-        health.className = "piece-health";
-        health.textContent = "♥".repeat(unit.hp);
-        piece.append(symbol, health);
-        cell.append(piece);
-        if (unit.id === selectedId) cell.classList.add("selected");
-      }
+  $("#season-name").textContent = season;
+  $("#year-label").textContent = `წელი ${state.year}`;
+  $("#gold-value").textContent = state.gold;
+  $("#wheat-value").textContent = state.wheat;
+  $("#grapes-value").textContent = state.grapes;
+  $("#people-value").textContent = totalPopulation();
+  $("#threat-value").textContent = state.raid ? "შემოსევა!" : "მშვიდობა";
+  $("#threat-value").classList.toggle("danger-text", Boolean(state.raid));
+  $("#army-size").textContent = state.army;
+  $("#army-copy").textContent = `ლაშქარი ${state.army} მეომრისგან შედგება. რთული რელიეფი და გამაგრებული მხარე თავდაცვას აძლიერებს.`;
+  $("#unification-progress").textContent = `${claimed.length} / ${Object.keys(regions).length} მხარე`;
+  $("#progress-fill").style.width = `${claimed.length / Object.keys(regions).length * 100}%`;
 
-      if (selectedId && !unit) {
-        const selected = units.find((candidate) => candidate.id === selectedId);
-        if (selected && distance(selected, { x, y }) <= kinds[selected.kind].move) {
-          cell.classList.add("valid-move");
-        }
-      } else if (selectedId && unit?.side === "opponent") {
-        const selected = units.find((candidate) => candidate.id === selectedId);
-        if (selected && distance(selected, unit) <= kinds[selected.kind].range) {
-          cell.classList.add("valid-attack");
-        }
-      }
-
-      cell.addEventListener("click", () => handleCellClick(x, y));
-      board.append(cell);
-    }
+  for (const shape of map.querySelectorAll("[data-region]")) {
+    const id = shape.dataset.region;
+    shape.classList.toggle("owned", state.regions[id].owned);
+    shape.classList.toggle("neighbor", canClaim(id));
+    shape.classList.toggle("locked", !state.regions[id].owned && !canClaim(id));
+    shape.classList.toggle("selected", id === state.selected);
+    shape.setAttribute("role", "button");
+    shape.setAttribute("tabindex", "0");
+    shape.setAttribute("aria-label", `${regions[id].name}${state.regions[id].owned ? ", სამეფოს მხარე" : canClaim(id) ? ", მეზობელი მხარე, შესაძლებელია მიერთება" : ", ჯერ მიუწვდომელი"}`);
+    shape.setAttribute("aria-pressed", String(id === state.selected));
   }
 
-  const georgians = units.filter((unit) => unit.side === "georgian").length;
-  const enemies = units.filter((unit) => unit.side === "opponent").length;
-  georgianCount.textContent = `${georgians} მებრძოლი`;
-  enemyCount.textContent = `${enemies} მებრძოლი`;
-  turnCount.textContent = String(turn);
-  turnLabel.textContent = gameOver ? (georgians ? "გამარჯვება!" : "მარცხი") :
-    (activeSide === "georgian" ? "შენი სვლაა" : "მტრის სვლა");
-  endTurnButton.disabled = gameOver || activeSide !== "georgian";
+  if (selected) {
+    $("#region-name").textContent = selected.name;
+    $("#region-description").textContent = selected.description;
+    $("#region-population").textContent = selected.status.population;
+    $("#building-count").textContent = ownedBuildingCount(selected.id);
+    $("#region-status").textContent = selected.status.owned ? (selected.id === "kartli" ? "სამეფოს გული" : "სამეფოს მხარე") : canClaim(selected.id) ? "საზღვრის მიღმა" : "ჯერ მიუწვდომელი";
+    $("#region-seal").textContent = selected.id === "kartli" ? "♜" : selected.status.owned ? "✦" : "◇";
+
+    const buildingList = $("#region-buildings");
+    buildingList.replaceChildren();
+    for (const building of selected.status.buildings) {
+      const chip = document.createElement("span");
+      chip.className = "building-chip";
+      chip.textContent = `${buildingTypes[building].icon} ${buildingTypes[building].name}`;
+      buildingList.append(chip);
+    }
+    if (selected.status.buildings.length === 0 && selected.status.owned) {
+      const note = document.createElement("span");
+      note.className = "region-action-note";
+      note.textContent = "აქ ჯერ შენობა არ არის.";
+      buildingList.append(note);
+    }
+    renderRegionAction(selected);
+  }
+
+  renderBuildingButtons(selected);
+  $("#recruit-button").disabled = state.gold < 8 || state.wheat < 4 || Boolean(state.raid);
+  $("#recruit-button").textContent = state.army >= 30 ? "ლაშქარი უკვე სრულადაა" : "+ მოიწვიე 2 მეომარი";
+  $("#recruit-button").disabled ||= state.army >= 30;
+  $("#next-season").disabled = Boolean(state.raid);
+  renderLog();
 }
 
-function handleCellClick(x, y) {
-  if (gameOver || activeSide !== "georgian") return;
-  const target = unitAt(x, y);
-  if (!selectedId) {
-    if (target?.side === "georgian" && !acted.has(target.id)) {
-      selectedId = target.id;
-      message.textContent = `${kinds[target.kind].name} არჩეულია. მონიშნული უჯრა შესაძლო სვლას აჩვენებს.`;
-    } else {
-      message.textContent = target?.side === "georgian"
-        ? "ეს რაზმი ამ სვლაში უკვე მოქმედებდა."
-        : "ჯერ ქართული რაზმი აირჩიე.";
-    }
-    render();
+function renderRegionAction(region) {
+  const action = $("#region-action");
+  action.replaceChildren();
+  if (region.status.owned) {
+    const note = document.createElement("span");
+    note.className = "region-action-note";
+    note.textContent = "მხარე შენს სამეფოს ეკუთვნის.";
+    action.append(note);
+    return;
+  }
+  if (!canClaim(region.id)) {
+    const note = document.createElement("span");
+    note.className = "region-action-note";
+    note.textContent = "ჯერ მეზობელი მხარე უნდა შემოიერთო.";
+    action.append(note);
     return;
   }
 
-  if (target?.side === "georgian") {
-    if (!acted.has(target.id)) {
-      selectedId = target.id;
-      message.textContent = `${kinds[target.kind].name} არჩეულია.`;
+  const button = document.createElement("button");
+  button.className = "capture-button";
+  button.type = "button";
+  button.disabled = state.gold < 25 || state.wheat < 8 || state.army < 3 || Boolean(state.raid);
+  button.textContent = "მოამზადე ლაშქრობა · ◈ 25 · ✳ 8";
+  button.addEventListener("click", () => claimRegion(region.id));
+  action.append(button);
+}
+
+function renderBuildingButtons(region) {
+  const owned = region?.status.owned;
+  $("#action-hint").textContent = owned
+    ? `მშენებლობა: ${region.name}. აირჩიე პროექტი და გადაიხადე ხაზინიდან.`
+    : "შენობების ასაშენებლად აირჩიე შენი სამეფოს მხარე.";
+  for (const button of document.querySelectorAll("[data-build]")) {
+    const type = button.dataset.build;
+    const definition = buildingTypes[type];
+    const count = owned ? region.status.buildings.filter((building) => building === type).length : 0;
+    const hasFarm = owned && region.status.buildings.includes("farm");
+    button.disabled = !owned || Boolean(state.raid) || state.gold < definition.cost
+      || count >= definition.limit || (type === "mill" && !hasFarm);
+    if (type === "mill" && !hasFarm) {
+      button.title = "წისქვილის ასაშენებლად ჯერ ხორბლის ყანა ააშენე.";
     } else {
-      message.textContent = "ეს რაზმი ამ სვლაში უკვე მოქმედებდა.";
+      button.title = "";
     }
-    render();
+  }
+}
+
+function renderLog() {
+  eventLog.replaceChildren();
+  for (const entry of state.log.slice(0, 7)) {
+    const item = document.createElement("li");
+    const date = document.createElement("time");
+    date.textContent = typeof entry === "string" ? `წელი ${state.year}` : entry.label;
+    const text = document.createElement("span");
+    text.textContent = typeof entry === "string" ? entry : entry.text;
+    item.append(date, text);
+    eventLog.append(item);
+  }
+}
+
+function selectRegion(id) {
+  if (!regions[id]) return;
+  state.selected = id;
+  render();
+}
+
+function build(type) {
+  const region = selectedRegion();
+  const definition = buildingTypes[type];
+  if (!region?.status.owned || !definition || state.gold < definition.cost || state.raid) return;
+  if (region.status.buildings.filter((building) => building === type).length >= definition.limit) return;
+  if (type === "mill" && !region.status.buildings.includes("farm")) {
+    $("#action-hint").textContent = "წისქვილის ასაშენებლად ჯერ ხორბლის ყანა ააშენე.";
     return;
   }
 
-  const attacker = units.find((unit) => unit.id === selectedId);
-  if (target) {
-    if (distance(attacker, target) > kinds[attacker.kind].range) {
-      message.textContent = "მოწინააღმდეგე ძალიან შორსაა — აირჩიე მონიშნული წითელი უჯრა.";
-      return;
+  state.gold -= definition.cost;
+  region.status.buildings.push(type);
+  if (type === "house") region.status.population += 2;
+  addEvent(`${region.name}-ში ${definition.name} აშენდა.`);
+  render();
+  save();
+}
+
+function claimRegion(id) {
+  if (!canClaim(id) || state.gold < 25 || state.wheat < 8 || state.army < 3 || state.raid) return;
+  state.gold -= 25;
+  state.wheat -= 8;
+  state.regions[id].owned = true;
+  state.selected = id;
+  addEvent(`${regions[id].name} სამეფოს შეუერთდა. მისი გზები და რესურსები ახლა შენს ხელშია.`);
+  render();
+  save();
+}
+
+function recruit() {
+  if (state.gold < 8 || state.wheat < 4 || state.army >= 30 || state.raid) return;
+  state.gold -= 8;
+  state.wheat -= 4;
+  state.army += 2;
+  addEvent("ლაშქარს ორი ახალი მეომარი შეუერთდა.");
+  render();
+  save();
+}
+
+function collectIncome() {
+  const land = ownedRegionIds();
+  const farms = buildingTotal("farm");
+  const mills = buildingTotal("mill");
+  const vineyards = buildingTotal("vineyard");
+
+  state.gold += land.length * 4 + vineyards * 2;
+  if (state.season === 1 || state.season === 2) {
+    const crop = farms * 8 + Math.floor(farms * mills * 4);
+    const fruit = vineyards * 5;
+    state.wheat += crop;
+    state.grapes += fruit;
+    if (fruit) state.gold += fruit * 2;
+    if (crop || fruit) {
+      addEvent(`მოსავალი: ✳ ${crop} ხორბალი${fruit ? ` · ● ${fruit} ყურძენი` : ""}.`);
     }
-    target.hp -= kinds[attacker.kind].power;
-    acted.add(attacker.id);
-    if (target.hp <= 0) {
-      message.textContent = `${kinds[target.kind].name} დამარცხდა.`;
-      units = units.filter((unit) => unit.id !== target.id);
+  }
+
+  if (state.season === 3) {
+    const upkeep = state.army * 2;
+    if (state.wheat >= upkeep) {
+      state.wheat -= upkeep;
+      addEvent(`ზამთრის მარაგმა ლაშქარი გამოკვება (✳ ${upkeep}).`);
     } else {
-      message.textContent = `${kinds[target.kind].name} დაზიანდა.`;
+      const missing = upkeep - state.wheat;
+      const lost = Math.min(state.army, Math.ceil(missing / 2));
+      state.wheat = 0;
+      state.army -= lost;
+      addEvent(`ხორბალი არ ეყო: ${lost} მეომარი დაიშალა. მომდევნო ზამთრამდე მეტი ყანა მოაშენე.`);
     }
-    checkOutcome();
+  }
+}
+
+function nextSeason() {
+  if (state.raid) return;
+  collectIncome();
+  state.turns += 1;
+  state.season = (state.season + 1) % seasons.length;
+  if (state.season === 0) state.year += 1;
+  addEvent(`ახალი სეზონი დადგა — ${seasons[state.season]}.`);
+  render();
+
+  if (state.turns % 4 === 0 && ownedRegionIds().length > 0) {
+    openRaid();
   } else {
-    if (distance(attacker, { x, y }) > kinds[attacker.kind].move) {
-      message.textContent = "ეს უჯრა ძალიან შორსაა — აირჩიე მწვანედ მონიშნული უჯრა.";
-      return;
-    }
-    attacker.x = x;
-    attacker.y = y;
-    acted.add(attacker.id);
-    message.textContent = `${kinds[attacker.kind].name} ახალ პოზიციაზე გადავიდა.`;
+    save();
   }
+}
 
-  selectedId = null;
+function openRaid() {
+  const frontier = ownedRegionIds().filter((id) => regions[id].neighbors.some((neighbor) => !state.regions[neighbor].owned));
+  const targetId = frontier.includes(state.selected) ? state.selected : frontier[0] || "kartli";
+  const enemyStrength = 6 + Math.floor(state.turns / 3) + Math.max(0, ownedRegionIds().length - 1);
+  state.raid = { targetId, enemyStrength };
+  $("#raid-region-name").textContent = regions[targetId].name;
+  $("#raid-strength").textContent = enemyStrength;
+  $("#raid-army-strength").textContent = state.army + regions[targetId].defense;
+  $("#raid-description").textContent = `მტრის რაზმი ${regions[targetId].name}-ს მოადგა. შეგიძლია ლაშქრით დახვდე ან ხაზინიდან გამოსასყიდი გადაიხადო. ${regions[targetId].defense > 1 ? "მთიანი რელიეფი შენს დაცვას აძლიერებს." : ""}`;
+  $("#pay-ransom-button").disabled = state.gold < 20;
+  render();
+  save();
+  raidDialog.showModal();
+}
+
+function defendRaid() {
+  if (!state.raid) return;
+  const { targetId, enemyStrength } = state.raid;
+  const defense = state.army + regions[targetId].defense + buildingTotal("mill");
+  if (defense >= enemyStrength) {
+    state.gold += 12;
+    state.wheat += 5;
+    addEvent(`${regions[targetId].name}-თან შემოსევა მოიგერიე. ტყვეები და მარაგი ხაზინას შეემატა.`);
+  } else {
+    const losses = Math.min(state.army, Math.max(1, Math.ceil((enemyStrength - defense) / 2)));
+    state.army -= losses;
+    const stolenGold = Math.min(state.gold, 12);
+    const stolenWheat = Math.min(state.wheat, 6);
+    state.gold -= stolenGold;
+    state.wheat -= stolenWheat;
+    addEvent(`${regions[targetId].name}-თან ბრძოლა მძიმე გამოდგა: ${losses} მეომარი დაეცა და მტერმა მარაგი წაიღო.`);
+  }
+  closeRaid();
+}
+
+function payRansom() {
+  if (!state.raid || state.gold < 20) return;
+  state.gold -= 20;
+  const loss = Math.min(state.wheat, 4);
+  state.wheat -= loss;
+  addEvent(`მოლაპარაკებით ${regions[state.raid.targetId].name} დაიცავი. გამოსასყიდი: ◈ 20 · ✳ ${loss}.`);
+  closeRaid();
+}
+
+function closeRaid() {
+  state.raid = null;
+  raidDialog.close();
+  render();
+  save();
+}
+
+function resetCampaign() {
+  if (!window.confirm("ახალი კამპანია დაიწყოს? შენახული პროგრესი წაიშლება.")) return;
+  state = initialState();
+  save();
   render();
 }
 
-function checkOutcome() {
-  if (!units.some((unit) => unit.side === "georgian")) {
-    gameOver = true;
-    message.textContent = "მარცხი — სცადე სხვა სტრატეგია.";
-  } else if (!units.some((unit) => unit.side === "opponent")) {
-    gameOver = true;
-    message.textContent = "გამარჯვება! ქართული მხარე იმარჯვებს.";
+map.addEventListener("click", (event) => {
+  const shape = event.target.closest("[data-region]");
+  if (shape) selectRegion(shape.dataset.region);
+});
+map.addEventListener("keydown", (event) => {
+  if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-region]")) {
+    event.preventDefault();
+    selectRegion(event.target.dataset.region);
   }
-}
+});
+document.querySelectorAll("[data-build]").forEach((button) => {
+  button.addEventListener("click", () => build(button.dataset.build));
+});
+$("#recruit-button").addEventListener("click", recruit);
+$("#next-season").addEventListener("click", nextSeason);
+$("#restart").addEventListener("click", resetCampaign);
+$("#defend-button").addEventListener("click", defendRaid);
+$("#pay-ransom-button").addEventListener("click", payRansom);
 
-function nearestGeorgian(enemy) {
-  return units
-    .filter((unit) => unit.side === "georgian")
-    .sort((a, b) => distance(enemy, a) - distance(enemy, b))[0];
-}
-
-function bestStep(enemy, target) {
-  const options = [];
-  for (let y = 0; y < SIZE; y += 1) {
-    for (let x = 0; x < SIZE; x += 1) {
-      if (!unitAt(x, y) && distance(enemy, { x, y }) > 0 &&
-          distance(enemy, { x, y }) <= kinds[enemy.kind].move) {
-        options.push({ x, y });
-      }
-    }
-  }
-  options.sort((a, b) => distance(a, target) - distance(b, target) || a.y - b.y || a.x - b.x);
-  return options[0];
-}
-
-function runOpponentTurn() {
-  activeSide = "opponent";
-  selectedId = null;
-  message.textContent = "მოწინააღმდეგე მოქმედებს...";
-  render();
-
-  const enemyIds = units.filter((unit) => unit.side === "opponent").map((unit) => unit.id);
-  for (const id of enemyIds) {
-    if (gameOver) break;
-    const enemy = units.find((unit) => unit.id === id);
-    if (!enemy) continue;
-    const target = nearestGeorgian(enemy);
-    if (!target) break;
-
-    if (distance(enemy, target) <= kinds[enemy.kind].range) {
-      target.hp -= kinds[enemy.kind].power;
-      if (target.hp <= 0) units = units.filter((unit) => unit.id !== target.id);
-      checkOutcome();
-    } else {
-      const destination = bestStep(enemy, target);
-      if (destination) {
-        enemy.x = destination.x;
-        enemy.y = destination.y;
-      }
-    }
-  }
-
-  if (!gameOver) {
-    activeSide = "georgian";
-    turn += 1;
-    acted = new Set();
-    message.textContent = "შენი სვლაა. აირჩიე შემდეგი მოქმედება.";
-  }
-  render();
-}
-
-endTurnButton.addEventListener("click", runOpponentTurn);
-document.querySelector("#restart").addEventListener("click", resetGame);
-resetGame();
+render();
